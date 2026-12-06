@@ -10,7 +10,10 @@ if (!readFileSync(workspace, 'utf8').includes('\noverrides:')) {
   const lines = readdirSync(join(root, '.packs'))
     .filter((file) => file.endsWith('.tgz'))
     .map((file) => {
-      const name = file.replace(/^parlajs-(?<pkg>.+)-0\.0\.0\.tgz$/, '@parlajs/$<pkg>');
+      const name = file.replace(
+        /^parlajs-(?<pkg>.+)-\d+\.\d+\.\d+(?:-[\w.]+)?\.tgz$/,
+        '@parlajs/$<pkg>',
+      );
       return `  '${name}': file:.packs/${file}`;
     });
   appendFileSync(workspace, `\noverrides:\n${lines.join('\n')}\n`);
