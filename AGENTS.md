@@ -37,4 +37,4 @@ pnpm format         # oxfmt (`format:check` in CI)
 - **Commits: one-line conventional subject**, no body, no co-author.
 - **Keep `ci.yml` and `bench.yml` green.**
 - **A run is `results/<UTC date>_<Parla version>/`**, the commit until Parla is published: `results.json`, written only by `pnpm bench`, and the `README.md` and `overview.svg` drawn from it. `pnpm render` draws them all, and the newest in the README; the pre-commit hook and CI keep them in step. Other versions go in the page: as a name they'd pass the 255-byte limit.
-- **A pack's commit is in `.packs/commit`**, since every pack is 0.0.0; a published version shows none.
+- **A pack's commit is in `.packs/commit`**, as a pack carries the last published version; a run from npm shows none.
