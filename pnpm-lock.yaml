@@ -279,17 +279,17 @@ importers:
   libraries/parla:
     dependencies:
       '@parlajs/compiler':
-        specifier: 0.2.0
-        version: 0.2.0(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0))
+        specifier: 0.2.1
+        version: 0.2.1(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0))
       '@parlajs/core':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.2.1
+        version: 0.2.1
       '@parlajs/format-icu':
         specifier: 0.2.0
         version: 0.2.0
       '@parlajs/react':
-        specifier: 0.2.0
-        version: 0.2.0(@parlajs/core@0.2.0)(react@19.3.1)
+        specifier: 0.2.1
+        version: 0.2.1(@parlajs/core@0.2.1)(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1463,8 +1463,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@parlajs/compiler@0.2.0':
-    resolution: {integrity: sha512-HXWSOJe1KyJvNPIafwVdaWMie2YMMbmA7UlNit8T9a8M1vnNVxSiaurEm2WC2dvPhn3Wo3sq9hn0ufqdm/CjAw==}
+  '@parlajs/compiler@0.2.1':
+    resolution: {integrity: sha512-qr5dFo/zECZIXjV3jPoq1rAnA8dN7QYJ7q0IHwCXdKdmSo8eZazZjpItGV5XaCJC6tRT0IOwCn4HL24Kl4i6ew==}
     engines: {node: ^22.18 || ^24 || >=26}
     hasBin: true
     peerDependencies:
@@ -1473,16 +1473,16 @@ packages:
       vite:
         optional: true
 
-  '@parlajs/core@0.2.0':
-    resolution: {integrity: sha512-Nbc6Oy7Kvz9XHK30in7RZUmVpHyg6jtyj2CxqlklTv34Otdm6SYsEFfklVzO48PC6mouQXJFUSfYP66x20kFug==}
+  '@parlajs/core@0.2.1':
+    resolution: {integrity: sha512-h1oqgQ+/wxpmLVrmBQF7IL6KW9fL+sP7QltXgqz7wMCDSuVMiFHe697Ckhpzkt/bu/VLUmPsDSY6Okos4N/UNw==}
 
   '@parlajs/format-icu@0.2.0':
     resolution: {integrity: sha512-U3tF/hEzvNWKmaeeTTDbBFmgNFHjU09VdtQvTaTdbFr7GeND3t+6QVfP46yfb3PXyoe/gBM5MTtqMZjLZQ/WRw==}
 
-  '@parlajs/react@0.2.0':
-    resolution: {integrity: sha512-DJeGIFTnYgNE3IqsPu8kqrlbnySR29sDVAdl+mLF2/PiRFNbRmadq0xq4NBfkFUI1T1Ty7osSAd4pflqqcTOVQ==}
+  '@parlajs/react@0.2.1':
+    resolution: {integrity: sha512-SoIYPd7QKbkhFw6oxmraLh0qQcjsfxA0jn3W8El5ie7Yw+KATuhAQzn68jksNYFKb0ZvUOjN5OpJeu1rS9x8rw==}
     peerDependencies:
-      '@parlajs/core': ^0.2.0
+      '@parlajs/core': ^0.2.1
       react: ^19.0.0
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
@@ -3359,14 +3359,14 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.96.0':
     optional: true
 
-  '@parlajs/compiler@0.2.0(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0))':
+  '@parlajs/compiler@0.2.1(vite@8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0))':
     dependencies:
       messageformat: 4.1.0
       oxc-parser: 0.160.0
     optionalDependencies:
       vite: 8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(jiti@2.7.0)
 
-  '@parlajs/core@0.2.0': {}
+  '@parlajs/core@0.2.1': {}
 
   '@parlajs/format-icu@0.2.0':
     dependencies:
@@ -3375,9 +3375,9 @@ snapshots:
       '@messageformat/parser': 5.2.0
       messageformat: 4.1.0
 
-  '@parlajs/react@0.2.0(@parlajs/core@0.2.0)(react@19.3.1)':
+  '@parlajs/react@0.2.1(@parlajs/core@0.2.1)(react@19.3.1)':
     dependencies:
-      '@parlajs/core': 0.2.0
+      '@parlajs/core': 0.2.1
       react: 19.3.1
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
