@@ -125,9 +125,13 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$FORK" = true ] || [ -z "$(comm -13 <(ls .base/results | sort) <(ls results | sort))" ]; then
-            cat "$RUNNER_TEMP/delta.md" >> "$GITHUB_STEP_SUMMARY"
-          else
+          new_run=false
+          for run in results/*/; do
+            [ -d ".base/$run" ] || new_run=true
+          done
+          if [ "$FORK" = false ] && [ "$new_run" = true ]; then
             printf '\nFrom [the Benchmark run](%s).\n' "$RUN" >> "$RUNNER_TEMP/delta.md"
             gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body-file "$RUNNER_TEMP/delta.md"
+          else
+            cat "$RUNNER_TEMP/delta.md" >> "$GITHUB_STEP_SUMMARY"
           fi
