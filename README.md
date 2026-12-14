@@ -11,7 +11,7 @@ pnpm render         # every run's tables and image, and the results below (the p
 pnpm delta a.json b.json   # what changed between two runs' data
 ```
 
-Parla is the version published on npm, as an app installs it. CI writes the tables to the job summary, and a pull request also gets a comment with what changed against main.
+Parla is the version published on npm, as an app installs it. CI writes the tables to the job summary, and a pull request also gets a table of what changed against main, as a comment when it adds a run.
 
 ## Setup
 
