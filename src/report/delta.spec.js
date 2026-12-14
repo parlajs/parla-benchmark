@@ -24,7 +24,23 @@ describe(delta, () => {
     expect(out).toContain('Parla aaa → bbb');
     expect(out).toContain('| runtime gzip: parla | 1,024 B | 1,034 B | +1.0% **worse** |');
     expect(out).toContain('| speed, plural: parla | 1.0M/s | 500k/s | -50.0% **worse** |');
-    expect(out.split('\n').filter((line) => line.startsWith('| '))).toHaveLength(4);
+    expect(out.split('\n').filter((line) => line.startsWith('| '))).toHaveLength(8);
+  });
+
+  it("puts Parla's changes first and every library's in a details", () => {
+    const changed = run({ gzip: 1034, speed: { lingui: 2e6 } });
+    const [parla, all] = delta(run({ speed: { lingui: 1e6 } }), changed).split('<details>');
+    expect(parla).toContain('| runtime gzip: parla |');
+    expect(parla).not.toContain('lingui');
+    expect(all).toContain('Every library: 2 changes');
+    expect(all).toContain('| runtime gzip: parla |');
+    expect(all).toContain('| speed, plural: lingui | 1.0M/s | 2.0M/s | +100.0% better |');
+  });
+
+  it('says when only other libraries changed', () => {
+    const others = delta(run({ speed: { lingui: 1e6 } }), run({ speed: { lingui: 2e6 } }));
+    expect(others).toContain('No change for Parla.');
+    expect(others).toContain('Every library: 1 change');
   });
 
   it('calls less better for sizes and timings, more for speed', () => {
