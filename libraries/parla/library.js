@@ -8,13 +8,9 @@ export async function setup(dir) {
   const { build } = await import('@parlajs/compiler');
   mkdirSync(join(dir, 'locales/en'), { recursive: true });
   writeFileSync(join(dir, 'locales/en/app.json'), JSON.stringify(catalogs.icu));
-  const config = {
-    locales: ['en'],
-    namespaces: { app: { format: 'icu', path: 'locales/{locale}/app.json' } },
-  };
   writeFileSync(
     join(dir, 'parla.config.ts'),
-    `import { icu } from '@parlajs/format-icu';\nexport default { formats: { icu }, ...${JSON.stringify(config)} };\n`,
+    `import { icu } from '@parlajs/format-icu';\nexport default { locales: ['en'], namespaces: { app: { format: icu, path: 'locales/{locale}/app.json' } } };\n`,
   );
   const { diagnostics } = await build({ cwd: dir });
   // A build with errors leaves messages out, and a smaller chunk would be measured.

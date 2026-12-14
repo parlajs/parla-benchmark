@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@inlang/paraglide-js": "3.2.2",
-    "@inlang/plugin-message-format": "4.6.2"
+    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/plugin-message-format": "4.6.4"
   },
   "benchmark": "@inlang/paraglide-js"
 }
