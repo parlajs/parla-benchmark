@@ -67,6 +67,7 @@ jobs:
 
     permissions:
       contents: read
+      pull-requests: write # to comment the delta
 
     steps:
       - name: Checkout code
@@ -113,4 +114,24 @@ jobs:
 
       - name: Delta
         if: steps.base.outputs.measured == 'true'
-        run: pnpm -s delta "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: pnpm -s delta "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json" | tee "$RUNNER_TEMP/delta.md"
+
+      # A new run's delta outlives the job summary as a comment; a fork's token cannot comment.
+      - name: Report the delta
+        if: steps.base.outputs.measured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          new_run=false
+          for run in results/*/; do
+            [ -d ".base/$run" ] || new_run=true
+          done
+          if [ "$FORK" = false ] && [ "$new_run" = true ]; then
+            printf '\nFrom [the Benchmark run](%s).\n' "$RUN" >> "$RUNNER_TEMP/delta.md"
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body-file "$RUNNER_TEMP/delta.md"
+          else
+            cat "$RUNNER_TEMP/delta.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
