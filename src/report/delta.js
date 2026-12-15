@@ -32,7 +32,7 @@ const differs = (key, from, to) => {
   );
 };
 
-/** Every row's numbers: `{ section, id, key, value, print, up }`, `up` when more is better. */
+/** Every row's numbers: `{ library, key, value, print, up }`, `up` when more is better. */
 const cells = (run) =>
   new Map([
     ...Object.entries(columns).flatMap(([section, keys]) =>
@@ -40,17 +40,30 @@ const cells = (run) =>
         Object.entries(keys).map(([key, print]) => [
           `${section} ${key}: ${row.id}`,
           // kB would print a small change as none.
-          { key, value: row[key], print: sizes.has(key) ? bytes : print, up: false },
+          {
+            library: row.id,
+            key,
+            value: row[key],
+            print: sizes.has(key) ? bytes : print,
+            up: false,
+          },
         ]),
       ),
     ),
     ...(run.speed ?? []).flatMap(({ id, ...rates }) =>
       Object.entries(rates).map(([library, value]) => [
         `speed, ${id}: ${library}`,
-        { key: 'speed', value, print: format.perSecond, up: true },
+        { library, key: 'speed', value, print: format.perSecond, up: true },
       ]),
     ),
   ]);
+
+const table = (rows) =>
+  [
+    '| | main | PR | change |',
+    '| --- | ---: | ---: | ---: |',
+    ...rows.map(({ cells: row }) => `| ${row.join(' | ')} |`),
+  ].join('\n');
 
 export function delta(base, head) {
   const before = cells(base);
@@ -61,20 +74,26 @@ export function delta(base, head) {
     const to = after.get(name);
     if (!from || !to) {
       const only = to ?? from;
-      rows.push([
-        name,
-        from ? only.print(only.value) : '',
-        to ? only.print(only.value) : '',
-        to ? 'new' : 'removed',
-      ]);
+      rows.push({
+        library: only.library,
+        cells: [
+          name,
+          from ? only.print(only.value) : '',
+          to ? only.print(only.value) : '',
+          to ? 'new' : 'removed',
+        ],
+      });
     } else if (differs(to.key, from.value, to.value)) {
       const better = to.value > from.value === to.up;
-      rows.push([
-        name,
-        from.print(from.value),
-        to.print(to.value),
-        `${percent(from.value, to.value)} ${better ? 'better' : '**worse**'}`,
-      ]);
+      rows.push({
+        library: to.library,
+        cells: [
+          name,
+          from.print(from.value),
+          to.print(to.value),
+          `${percent(from.value, to.value)} ${better ? 'better' : '**worse**'}`,
+        ],
+      });
     }
   }
   const note = `Sizes and type counts: any change. Heap and tsc's memory: over ${NOISE.heap * 100}%. Speed and start: over ${NOISE.speed * 100}%. tsc's timings: over ${NOISE.types * 100}%.`;
@@ -82,13 +101,13 @@ export function delta(base, head) {
   if (rows.length === 0) {
     return `${title}\n\nNo change. ${note}`;
   }
+  const parla = rows.filter(({ library }) => library === 'parla' || library.startsWith('parla '));
   return [
-    `${title}\n`,
-    '| | main | PR | change |',
-    '| --- | ---: | ---: | ---: |',
-    ...rows.map((row) => `| ${row.join(' | ')} |`),
-    `\n${note}`,
-  ].join('\n');
+    title,
+    parla.length > 0 ? table(parla) : 'No change for Parla.',
+    `<details><summary>Every library: ${rows.length} ${rows.length === 1 ? 'change' : 'changes'}</summary>\n\n${table(rows)}\n\n</details>`,
+    note,
+  ].join('\n\n');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
