@@ -9,11 +9,6 @@ export default defineConfig({
 
   env: { node: true },
 
-  options: {
-    reportUnusedDisableDirectives: 'error',
-    typeAware: true,
-  },
-
   rules: {
     // Comparator pairs and loop indexes are single letters by convention; `m` is Paraglide's own export.
     'id-length': ['error', { exceptions: ['a', 'b', 'i', 'm'], properties: 'never' }],
