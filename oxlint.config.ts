@@ -19,9 +19,6 @@ export default defineConfig({
       { extendDefaultStyles: true, styles: { 'node:path': { named: true } } },
     ],
 
-    // A module exports next to what it defines, so its shape reads top to bottom.
-    'import/exports-last': 'off',
-
     // Every script reports its tables on stdout.
     'no-console': 'off',
 
