@@ -1,0 +1,10 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+
+  extends: ['github>marcalexiei/configs:renovate-preset.json5'],
+
+  packageRules: [
+    // Our own packages, as pnpm's `minimumReleaseAgeExclude`.
+    { matchPackageNames: ['@parlajs/*'], groupName: 'parla', minimumReleaseAge: null },
+  ],
+}
