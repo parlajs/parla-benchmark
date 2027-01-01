@@ -219,8 +219,8 @@ importers:
   libraries/i18next:
     dependencies:
       i18next:
-        specifier: 27.2.12
-        version: 27.2.12(typescript@7.0.2)
+        specifier: 27.2.17
+        version: 27.2.17(typescript@7.0.2)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -229,13 +229,13 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-i18next:
         specifier: 18.0.3
-        version: 18.0.3(@types/react@19.3.3)(i18next@27.2.12(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
+        version: 18.0.3(@types/react@19.3.3)(i18next@27.2.17(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
 
   libraries/i18next-icu:
     dependencies:
       i18next:
-        specifier: 27.2.12
-        version: 27.2.12(typescript@7.0.2)
+        specifier: 27.2.17
+        version: 27.2.17(typescript@7.0.2)
       i18next-icu:
         specifier: 2.7.1
         version: 2.7.1(intl-messageformat@12.2.1)
@@ -250,7 +250,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-i18next:
         specifier: 18.0.3
-        version: 18.0.3(@types/react@19.3.3)(i18next@27.2.12(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
+        version: 18.0.3(@types/react@19.3.3)(i18next@27.2.17(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
 
   libraries/lingui:
     dependencies:
@@ -1909,8 +1909,8 @@ packages:
     peerDependencies:
       intl-messageformat: '>=10.3.3 <13.0.0'
 
-  i18next@27.2.12:
-    resolution: {integrity: sha512-4jpNA4vesbGXIvhT4Y6DjdjhrqLFGIzFdFbg5KiOtkFk33dHRcllrfb5bJHLSK2ZSOFIhfqAYZtBZJ2MaEQrnw==}
+  i18next@27.2.17:
+    resolution: {integrity: sha512-VZAEDI25uGsPVmOAeYk8a29XSGmTrJEP83ajqUNXWO301xSAV7/tWMcobE3nkPnI74dZtyo+f7qBLxHCQJYF1w==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
@@ -3607,7 +3607,7 @@ snapshots:
     dependencies:
       intl-messageformat: 12.2.1
 
-  i18next@27.2.12(typescript@7.0.2):
+  i18next@27.2.17(typescript@7.0.2):
     optionalDependencies:
       typescript: 7.0.2
 
@@ -3933,10 +3933,10 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-i18next@18.0.3(@types/react@19.3.3)(i18next@27.2.12(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2):
+  react-i18next@18.0.3(@types/react@19.3.3)(i18next@27.2.17(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2):
     dependencies:
       html-parse-stringify: 4.0.1
-      i18next: 27.2.12(typescript@7.0.2)
+      i18next: 27.2.17(typescript@7.0.2)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
