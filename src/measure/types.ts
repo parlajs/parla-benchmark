@@ -1,7 +1,7 @@
 // tsc time and memory on 200 typed calls per library.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { params } from '../fixtures.js';
 import { libraries } from '../libraries.ts';
@@ -11,7 +11,7 @@ import { libraryIds, named } from '../versions.ts';
 
 import { medians } from './samples.ts';
 
-const tsc = join(root, 'node_modules/.bin/tsc');
+const tsc = path.join(root, 'node_modules/.bin/tsc');
 
 export const typescript = (): string =>
   execFileSync(tsc, ['--version'], { encoding: 'utf8' }).trim().replace('Version', 'TypeScript');
@@ -34,7 +34,7 @@ const projects = (): Array<{
   {
     id: 'baseline',
     label: 'baseline (200 string literals)',
-    dir: join(tmp, 'types'),
+    dir: path.join(tmp, 'types'),
     files: { 'usage.ts': calls((key) => `'${key}'`) },
   },
   ...libraryIds.flatMap((id) => {
@@ -43,13 +43,13 @@ const projects = (): Array<{
       {
         id,
         label: named(id),
-        dir: join(libraryDir(id), '.tmp/types'),
+        dir: path.join(libraryDir(id), '.tmp/types'),
         files: types({ calls, object }),
       },
       ...Object.entries(variants).map(([name, variant]) => ({
         id: `${id} ${name}`,
         label: `${named(id)}, ${name} API`,
-        dir: join(libraryDir(id), `.tmp/types-${name}`),
+        dir: path.join(libraryDir(id), `.tmp/types-${name}`),
         files: variant({ calls, object }),
       })),
     ];
@@ -93,9 +93,9 @@ export const measureTypes = (runs: number): Sections['types'] =>
   projects().map(({ id, label, dir, files }) => {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify(tsconfig));
+    writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify(tsconfig));
     for (const [file, contents] of Object.entries(files)) {
-      writeFileSync(join(dir, file), contents);
+      writeFileSync(path.join(dir, file), contents);
     }
     return { id, label, ...medians(Array.from({ length: runs }, () => diagnostics(dir))) };
   });

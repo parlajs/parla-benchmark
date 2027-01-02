@@ -1,6 +1,6 @@
 // Runtime and per-locale payload sizes, in bytes.
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 
 import { bundle } from '../build.ts';
@@ -23,7 +23,7 @@ const bundled = async (id: LibraryId, file: string): Promise<Buffer> => {
 };
 
 const minifiedJson = (id: LibraryId, file: string): Buffer => {
-  const data = JSON.parse(readFileSync(join(libraryDir(id), file), 'utf8')) as unknown;
+  const data = JSON.parse(readFileSync(path.join(libraryDir(id), file), 'utf8')) as unknown;
   return Buffer.from(JSON.stringify(data));
 };
 

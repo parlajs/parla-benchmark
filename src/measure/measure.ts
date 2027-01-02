@@ -1,7 +1,7 @@
 // `node src/measure/measure.ts [--out=file] [section…]`: prints tables, and writes the data to `file`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { dirname } from 'node:path';
+import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { catalogs } from '../fixtures.js';
@@ -61,6 +61,6 @@ for (const section of chosen) {
 
 console.log(tables(data));
 if (values.out) {
-  mkdirSync(dirname(values.out), { recursive: true });
+  mkdirSync(path.dirname(values.out), { recursive: true });
   writeFileSync(values.out, `${JSON.stringify(data, null, 2)}\n`);
 }

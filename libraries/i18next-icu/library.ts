@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { catalogs } from '../../src/fixtures.js';
 import type { Library } from '../../src/libraries.ts';
@@ -10,7 +10,7 @@ const icu = "parseInterpolation: 'icu';";
 
 export const library: Library = {
   setup(dir) {
-    writeFileSync(join(dir, 'en.json'), JSON.stringify(catalogs.icu));
+    writeFileSync(path.join(dir, 'en.json'), JSON.stringify(catalogs.icu));
   },
   runtime: {
     label: ['i18next', 'react-i18next', 'i18next-icu']

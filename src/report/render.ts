@@ -1,7 +1,7 @@
 // Draws every run's README.md and overview.svg, and the README's results from the newest.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { root } from '../paths.js';
 import { DATA, allRuns, resultsDir } from '../results.ts';
@@ -11,9 +11,9 @@ import { report } from './tables.ts';
 
 const runs = allRuns();
 const [{ id, data }] = runs;
-const image = (path: string): string => `![Bar charts of each metric below, per library](${path})`;
+const image = (src: string): string => `![Bar charts of each metric below, per library](${src})`;
 
-const readmePath = join(root, 'README.md');
+const readmePath = path.join(root, 'README.md');
 const readme = readFileSync(readmePath, 'utf8');
 const block = /<!-- results -->\n[\s\S]*?\n<!-- \/results -->/;
 if (!block.test(readme)) {
@@ -30,12 +30,12 @@ writeFileSync(
 );
 // Every run, so a change to the drawing leaves no past one behind.
 for (const run of runs) {
-  const dir = join(resultsDir, run.id);
+  const dir = path.join(resultsDir, run.id);
   writeFileSync(
-    join(dir, 'README.md'),
+    path.join(dir, 'README.md'),
     `# Results ${run.id}\n\n${image('overview.svg')}\n\n${report(run.data, 2)}\n`,
   );
-  writeFileSync(join(dir, 'overview.svg'), overview(run.data));
+  writeFileSync(path.join(dir, 'overview.svg'), overview(run.data));
 }
 // `format:check` wants aligned tables, and a new run's data formatted.
-execFileSync(join(root, 'node_modules/.bin/oxfmt'), [readmePath, resultsDir], { cwd: root });
+execFileSync(path.join(root, 'node_modules/.bin/oxfmt'), [readmePath, resultsDir], { cwd: root });

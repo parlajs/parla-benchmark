@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { ResolvedId } from 'rolldown';
 
@@ -17,11 +17,11 @@ const args = {
 export const library: Library = {
   // https://formatjs.github.io/docs/guides/advanced-usage
   setup(dir) {
-    const source = join(dir, 'source.json');
+    const source = path.join(dir, 'source.json');
     writeFileSync(source, JSON.stringify(catalogs.icu));
     execFileSync(
-      join(import.meta.dirname, 'node_modules/.bin/formatjs'),
-      ['compile', source, '--format', 'simple', '--ast', '--out-file', join(dir, 'en.json')],
+      path.join(import.meta.dirname, 'node_modules/.bin/formatjs'),
+      ['compile', source, '--format', 'simple', '--ast', '--out-file', path.join(dir, 'en.json')],
       { stdio: 'inherit' },
     );
   },
