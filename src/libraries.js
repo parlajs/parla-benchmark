@@ -1,26 +1,25 @@
 // Every library, in the tables' order. `library.js` says how to measure it; `adapter.js` loads it.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 import { bundle } from './build.js';
-import { adapterPath } from './paths.js';
-import { libraryDir, libraryIds } from './versions.js';
-
-const load = async (path) => import(pathToFileURL(path).href);
+import { adapterUrl, libraryDir } from './paths.js';
+import { libraryIds } from './versions.js';
 
 /** Loads the library's production build: after `setup()`. */
-export const loadAdapter = async (id) => load(adapterPath(id));
+export const loadAdapter = async (id) => import(adapterUrl(id));
 
-const modules = await Promise.all(
-  libraryIds.map(async (id) => load(join(libraryDir(id), 'library.js'))),
+export const libraries = Object.fromEntries(
+  await Promise.all(
+    libraryIds.map(async (id) => [id, await import(`../libraries/${id}/library.js`)]),
+  ),
 );
-export const libraries = Object.fromEntries(libraryIds.map((id, i) => [id, modules[i]]));
 
 /** Every compile step, then every build; also vitest's globalSetup. */
 export async function setup() {
   await Promise.all(
-    Object.entries(libraries).map(async ([id, library]) => {
+    libraryIds.map(async (id) => {
+      const library = libraries[id];
       const dir = join(libraryDir(id), '.tmp');
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });

@@ -23,21 +23,21 @@ const libraries = await Promise.all(
 );
 const samples = await Promise.all(
   Object.entries(benches).map(async ([title, [name, params]]) => {
-    const benched = libraries.filter(([, library]) => library[name]);
-    return [
-      title,
-      await Promise.all(
-        benched.map(async ([id, library]) => [id, await batched(library[name], params)]),
-      ),
-    ];
+    const benched = await Promise.all(
+      libraries.map(async ([id, library]) => {
+        const call = library[name];
+        return call ? [{ id, sample: await batched(call, params) }] : [];
+      }),
+    );
+    return { title, benched: benched.flat() };
   }),
 );
 
 describe('formatting', () => {
   // oxlint-disable-next-line vitest/prefer-each -- `it.each` passes no test context, so no `bench`
-  for (const [title, benched] of samples) {
+  for (const { title, benched } of samples) {
     it(title, async ({ bench }) => {
-      await bench.compare(...benched.map(([id, sample]) => bench(id, sample)));
+      await bench.compare(...benched.map(({ id, sample }) => bench(id, sample)));
     });
   }
 });

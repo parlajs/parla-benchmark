@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { rolldown } from 'rolldown';
 
-import { libraryDir } from './versions.js';
+import { libraryDir } from './paths.js';
 
 // Dropped where unused: react-intl's core needs none of it.
 const react = {

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { catalogs } from '../../src/fixtures.js';
+import { catalogs, params } from '../../src/fixtures.js';
 import { named } from '../../src/versions.js';
 
 // https://formatjs.github.io/docs/guides/advanced-usage
@@ -39,20 +39,21 @@ export const chunk = {
   file: './.tmp/en.json',
 };
 
-const args = (key) => {
-  if (key.startsWith('greet')) {
-    return '{ readonly name: string }';
-  }
-  return key.startsWith('count') ? '{ readonly count: number | bigint }' : '{}';
+const args = {
+  '': '{}',
+  name: '{ readonly name: string }',
+  count: '{ readonly count: number | bigint }',
 };
 
-export const types = ({ calls, keys }) => ({
+export const types = ({ calls }) => ({
   'usage.ts': `import { createIntl } from 'react-intl';
 
 declare global {
   namespace FormatjsIntl {
     interface MessageArguments {
-${keys.map((key) => `      ${key}: ${args(key)};`).join('\n')}
+${Object.entries(params)
+  .map(([key, param]) => `      ${key}: ${args[param]};`)
+  .join('\n')}
     }
     interface Message {
       ids: keyof MessageArguments;
@@ -60,5 +61,5 @@ ${keys.map((key) => `      ${key}: ${args(key)};`).join('\n')}
   }
 }
 const intl = createIntl({ locale: 'en' });
-${calls((key, params) => `intl.formatMessage({ id: '${key}' }${params && `, ${params}`})`)}`,
+${calls((key, values) => `intl.formatMessage({ id: '${key}' }${values && `, ${values}`})`)}`,
 });

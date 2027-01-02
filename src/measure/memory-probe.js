@@ -1,7 +1,5 @@
-import { pathToFileURL } from 'node:url';
-
 import { catalogs } from '../fixtures.js';
-import { adapterPath } from '../paths.js';
+import { adapterUrl } from '../paths.js';
 
 // Heap after loading one library, then after formatting everything.
 
@@ -11,7 +9,7 @@ const heap = () => {
   return process.memoryUsage().heapUsed;
 };
 
-const adapter = pathToFileURL(adapterPath(process.argv[2])).href;
+const adapter = adapterUrl(process.argv[2]);
 const before = heap();
 const { formatter } = await import(adapter);
 const format = await formatter();

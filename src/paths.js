@@ -1,5 +1,9 @@
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export const root = join(import.meta.dirname, '..');
 export const tmp = join(root, '.tmp');
-export const adapterPath = (id) => join(root, 'libraries', id, '.tmp/build/adapter.js');
+export const libraryDir = (id) => join(root, 'libraries', id);
+
+/** The library's production build, to `import()`. */
+export const adapterUrl = (id) => pathToFileURL(join(libraryDir(id), '.tmp/build/adapter.js')).href;

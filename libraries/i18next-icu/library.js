@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { catalogs } from '../../src/fixtures.js';
 import { named, version } from '../../src/versions.js';
+import { typed } from '../i18next/library.js';
 
 export const setup = (dir) => {
   writeFileSync(join(dir, 'en.json'), JSON.stringify(catalogs.icu));
@@ -20,29 +21,11 @@ export const chunk = {
   file: './.tmp/en.json',
 };
 
-const typed =
-  (options, call) =>
-  ({ calls, object }) => ({
-    // `as const` lets i18next infer params.
-    'resources.ts': object(catalogs.icu, ' as const'),
-    'usage.ts': `import i18next from 'i18next';
-import type resources from './resources.js';
+const icu = "parseInterpolation: 'icu';";
 
-declare module 'i18next' {
-  interface CustomTypeOptions {
-    resources: { translation: typeof resources };
-    keySeparator: false;
-    nsSeparator: false;
-    parseInterpolation: 'icu';
-    ${options}
-  }
-}
-${calls((key, params) => `i18next.t(${call(key)}${params && `, ${params}`})`)}`,
-  });
-
-export const types = typed('', (key) => `'${key}'`);
+export const types = typed(catalogs.icu, icu, (key) => `'${key}'`);
 
 // Lighter than `true`, and exact keys are all there are: ICU holds the plural in the message.
 export const variants = {
-  selector: typed("enableSelector: 'optimize';", (key) => `($) => $.${key}`),
+  selector: typed(catalogs.icu, `${icu} enableSelector: 'optimize';`, (key) => `($) => $.${key}`),
 };

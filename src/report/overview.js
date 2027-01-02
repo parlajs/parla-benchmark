@@ -1,5 +1,5 @@
 // The overview image: one bar chart per metric, best first.
-import { format } from './tables.js';
+import { format, libraryOf } from './tables.js';
 
 const WIDTH = 900;
 const GAP = 40;
@@ -82,8 +82,7 @@ const escape = (text) =>
 /** Square at the baseline, rounded at the end. */
 const bar = ({ x, y, width, id }) => {
   const round = Math.min(4, width);
-  // A variant's row, `i18next selector`, wears its library's color.
-  return `<path class="bar ${id.split(' ')[0]}" d="M${x} ${y}h${(width - round).toFixed(1)}a${round} ${round} 0 0 1 ${round} ${round}v${BAR - 2 * round}a${round} ${round} 0 0 1 ${-round} ${round}h${(-(width - round)).toFixed(1)}z"/>`;
+  return `<path class="bar ${libraryOf(id)}" d="M${x} ${y}h${(width - round).toFixed(1)}a${round} ${round} 0 0 1 ${round} ${round}v${BAR - 2 * round}a${round} ${round} 0 0 1 ${-round} ${round}h${(-(width - round)).toFixed(1)}z"/>`;
 };
 
 const panel = ({ title, hint, bars, print }, { x, y }) => {

@@ -29,15 +29,13 @@ writeFileSync(
   ),
 );
 // Every run, so a change to the drawing leaves no past one behind.
-const pagePaths = runs.map((run) => {
+for (const run of runs) {
   const dir = join(resultsDir, run.id);
-  const pagePath = join(dir, 'README.md');
   writeFileSync(
-    pagePath,
+    join(dir, 'README.md'),
     `# Results ${run.id}\n\n${image('overview.svg')}\n\n${report(run.data, 2)}\n`,
   );
   writeFileSync(join(dir, 'overview.svg'), overview(run.data));
-  return pagePath;
-});
-// The tables come out unpadded; `format:check` wants them aligned.
-execFileSync(join(root, 'node_modules/.bin/oxfmt'), [readmePath, ...pagePaths], { cwd: root });
+}
+// `format:check` wants aligned tables, and a new run's data formatted.
+execFileSync(join(root, 'node_modules/.bin/oxfmt'), [readmePath, resultsDir], { cwd: root });

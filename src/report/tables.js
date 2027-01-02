@@ -44,6 +44,17 @@ export const columns = {
   },
 };
 
+/** A section's rows, each with its columns' numbers. */
+export const rowsOf = (data, section) =>
+  (data[section] ?? []).map((row) => ({
+    ...row,
+    cells: Object.entries(columns[section]).map(([key, print]) => ({
+      key,
+      print,
+      value: row[key],
+    })),
+  }));
+
 const headings = {
   'chunk.min': 'raw',
   'heap.formatted': 'after formatting all 200',
@@ -52,29 +63,33 @@ const headings = {
   'start.large': 'total, counting 1,234',
 };
 
+/** A variant's row, `i18next selector`, is its library's. */
+export const libraryOf = (id) => id.split(' ')[0];
+
 /** Processes per library: their times vary more than the rest. */
 export const START_RUNS = 31;
 
-const table = (head, rows) =>
+/** A table whose first column is text, the rest numbers. */
+export const table = (head, rows) =>
   [head, ['---', ...head.slice(1).map(() => '---:')], ...rows]
     .map((cells) => `| ${cells.join(' | ')} |`)
     .join('\n');
 
-const sectionTable = (data, section) => {
-  const keys = Object.entries(columns[section]);
-  return table(
-    ['', ...keys.map(([key]) => headings[`${section}.${key}`] ?? key)],
-    data[section].map((row) => [row.label, ...keys.map(([key, print]) => print(row[key]))]),
+const sectionTable = (data, section) =>
+  table(
+    ['', ...Object.keys(columns[section]).map((key) => headings[`${section}.${key}`] ?? key)],
+    rowsOf(data, section).map(({ label, cells }) => [
+      label,
+      ...cells.map(({ print, value }) => print(value)),
+    ]),
   );
-};
 
 const speedCell = (row, id) => {
-  if (row[id] === undefined) {
+  const rate = row[id];
+  if (rate === undefined || row.parla === undefined) {
     return 'none';
   }
-  return id === 'parla'
-    ? perSecond(row.parla)
-    : `${perSecond(row[id])} (${versus(row.parla, row[id])})`;
+  return id === 'parla' ? perSecond(row.parla) : `${perSecond(rate)} (${versus(row.parla, rate)})`;
 };
 
 const speedTable = ({ speed, names }) =>
