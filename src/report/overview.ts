@@ -1,5 +1,8 @@
 // The overview image: one bar chart per metric, best first.
-import { format, libraryOf } from './tables.js';
+import type { Run } from '../results.ts';
+
+import { format, libraryOf } from './tables.ts';
+import type { Print } from './tables.ts';
 
 const WIDTH = 900;
 const GAP = 40;
@@ -13,7 +16,7 @@ const TOP = 74;
 const HEAD = 34;
 
 /** Each library's logo color, and its dark one where that sinks into the dark surface. */
-const brand = {
+const brand: Record<string, { light: string; dark?: string }> = {
   parla: { light: '#2563eb', dark: '#60a5fa' },
   i18next: { light: '#009688' },
   'react-intl': { light: '#6f3c97', dark: '#7d47a8' },
@@ -23,7 +26,7 @@ const brand = {
 // i18next-icu has i18next's brand: hatched, to tell the two apart.
 const HATCHED = { 'i18next-icu': 'i18next' };
 
-const colors = (mode) =>
+const colors = (mode: 'light' | 'dark'): string =>
   Object.entries(brand)
     .filter(([, color]) => color[mode])
     .map(([id, color]) => `--${id}: ${color[mode]}`)
@@ -39,7 +42,34 @@ const hatches = Object.entries(HATCHED)
   )
   .join('\n');
 
-const metric = ({ title, rows = [], key, print, up = false }) => ({
+interface Point {
+  x: number;
+  y: number;
+}
+interface Bar {
+  id: string;
+  value: number;
+}
+interface Chart {
+  title: string;
+  hint: string;
+  print: Print;
+  bars: Array<Bar>;
+}
+
+const metric = <Key extends string>({
+  title,
+  rows = [],
+  key,
+  print,
+  up = false,
+}: {
+  title: string;
+  rows?: Array<{ id: string } & Record<Key, number>> | undefined;
+  key: Key;
+  print: Print;
+  up?: boolean;
+}): Chart => ({
   title,
   hint: up ? 'higher is better' : 'lower is better',
   print,
@@ -49,7 +79,15 @@ const metric = ({ title, rows = [], key, print, up = false }) => ({
     .toSorted((a, b) => (up ? b.value - a.value : a.value - b.value)),
 });
 
-const metrics = ({ runtime, chunk, types, heap, start, speed, messages }) => [
+const metrics = ({
+  runtime,
+  chunk,
+  types,
+  heap,
+  start,
+  speed = [],
+  messages,
+}: Run): Array<Chart> => [
   metric({ title: 'Runtime, gzip', rows: runtime, key: 'gzip', print: format.kb }),
   metric({
     title: `One locale, ${messages} messages, gzip`,
@@ -67,7 +105,7 @@ const metrics = ({ runtime, chunk, types, heap, start, speed, messages }) => [
   }),
   ...speed.map(({ id, ...rates }) =>
     metric({
-      title: id[0].toUpperCase() + id.slice(1),
+      title: id.charAt(0).toUpperCase() + id.slice(1),
       rows: Object.entries(rates).map(([library, value]) => ({ id: library, value })),
       key: 'value',
       print: format.perSecond,
@@ -76,16 +114,16 @@ const metrics = ({ runtime, chunk, types, heap, start, speed, messages }) => [
   ),
 ];
 
-const escape = (text) =>
+const escape = (text: string): string =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /** Square at the baseline, rounded at the end. */
-const bar = ({ x, y, width, id }) => {
+const bar = ({ x, y, width, id }: Point & { width: number; id: string }): string => {
   const round = Math.min(4, width);
   return `<path class="bar ${libraryOf(id)}" d="M${x} ${y}h${(width - round).toFixed(1)}a${round} ${round} 0 0 1 ${round} ${round}v${BAR - 2 * round}a${round} ${round} 0 0 1 ${-round} ${round}h${(-(width - round)).toFixed(1)}z"/>`;
 };
 
-const panel = ({ title, hint, bars, print }, { x, y }) => {
+const panel = ({ title, hint, bars, print }: Chart, { x, y }: Point): string => {
   const max = Math.max(...bars.map(({ value }) => value));
   const start = x + LABEL;
   const rows = bars.map(({ id, value }, i) => {
@@ -106,13 +144,13 @@ const panel = ({ title, hint, bars, print }, { x, y }) => {
   ].join('\n');
 };
 
-export function overview(data) {
+export function overview(data: Run): string {
   // an older run measured fewer
   const panels = metrics(data).filter(({ bars }) => bars.length > 0);
   const rows = Math.max(...panels.map(({ bars }) => bars.length));
   const step = HEAD + rows * ROW + 22;
   const height = TOP + Math.ceil(panels.length / 2) * step + 6;
-  const place = (i) => ({
+  const place = (i: number): Point => ({
     x: PADDING + (i % 2) * (PANEL + GAP),
     y: TOP + Math.floor(i / 2) * step,
   });

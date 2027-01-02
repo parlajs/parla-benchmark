@@ -49,6 +49,9 @@ jobs:
       - name: Lint
         run: pnpm run lint:ci
 
+      - name: Type-check
+        run: pnpm typecheck
+
       - name: Check every library formats alike
         run: pnpm test
 

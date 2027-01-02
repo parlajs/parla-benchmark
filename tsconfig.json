@@ -1,12 +1,20 @@
 {
   "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "target": "esnext",
     "module": "nodenext",
+    "types": ["node"],
     "allowJs": true,
+    // Node runs the files as they are.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "noEmit": true,
-    "skipLibCheck": false,
-    "strict": true,
-    "types": ["node"]
+    // i18next, Lingui and Paraglide ship declarations that do not check.
+    "skipLibCheck": true
   },
-  "include": ["*.js", "*.ts", "src", "libraries/*/*.js"]
+  "include": ["*.ts", "src", "libraries/*/*.js", "libraries/*/*.ts"]
 }

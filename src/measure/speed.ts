@@ -4,10 +4,21 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { root, tmp } from '../paths.js';
+import type { SpeedRow } from '../results.ts';
 
-import { BATCH } from './batch.js';
+import { BATCH } from './batch.ts';
 
-export function measureSpeed() {
+/** What vitest's JSON reporter writes, as far as it is read. */
+interface Report {
+  testResults: Array<{
+    assertionResults: Array<{
+      title: string;
+      benchmarks: Array<{ tasks: Array<{ name: string; throughput: { p50: number } }> }>;
+    }>;
+  }>;
+}
+
+export function measureSpeed(): Array<SpeedRow> {
   const out = join(tmp, 'bench.json');
   execFileSync(
     join(root, 'node_modules/.bin/vitest'),
@@ -15,7 +26,7 @@ export function measureSpeed() {
     // stdout carries the tables.
     { cwd: root, stdio: ['ignore', process.stderr, process.stderr] },
   );
-  const report = JSON.parse(readFileSync(out, 'utf8'));
+  const report = JSON.parse(readFileSync(out, 'utf8')) as Report;
   return report.testResults
     .flatMap((file) => file.assertionResults)
     .map((test) => ({

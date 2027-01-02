@@ -5,15 +5,16 @@ import { mkdirSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { root, tmp } from './paths.js';
-import { DATA, readRun, resultsDir, runId } from './results.js';
+import { DATA, readRun, resultsDir, runId } from './results.ts';
 
 const next = join(tmp, DATA);
-const node = (script, ...args) =>
+const node = (script: string, ...args: Array<string>): void => {
   execFileSync(process.execPath, [join(root, 'src', script), ...args], { stdio: 'inherit' });
+};
 
-node('measure/measure.js', `--out=${next}`);
+node('measure/measure.ts', `--out=${next}`);
 
 const dir = join(resultsDir, runId(readRun(next)));
 mkdirSync(dir, { recursive: true });
 renameSync(next, join(dir, DATA));
-node('report/render.js');
+node('report/render.ts');

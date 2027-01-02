@@ -12,10 +12,13 @@ const words = [
   'settings',
 ];
 
+/** @type {Record<string, string>} */
 const i18next = {};
+/** @type {Record<string, string>} */
 const icu = {};
+/** @type {Record<string, unknown>} */
 const paraglide = {};
-/** The argument each message takes, `''` for none. */
+/** @type {Record<string, '' | 'name' | 'count'>} The argument each message takes, `''` for none. */
 export const params = {};
 for (let i = 0; i < 120; i += 1) {
   params[`plain${i}`] = '';

@@ -1,13 +1,15 @@
 import { describe, it } from 'vitest';
 
-import { loadAdapter } from '../libraries.js';
-import { libraryIds } from '../versions.js';
+import { loadAdapter } from '../libraries.ts';
+import type { Calls, Params } from '../libraries.ts';
+import { libraryIds } from '../versions.ts';
 
-import { BATCH, batched } from './batch.js';
+import { BATCH, batched } from './batch.ts';
 
 // Varied: V8 moves a call with constant params out of the loop.
-const each = (make) => Array.from({ length: BATCH }, (_unused, index) => make(index));
-const benches = {
+const each = (make: (index: number) => Params): Array<Params> =>
+  Array.from({ length: BATCH }, (_unused, index) => make(index));
+const benches: Record<string, [keyof Calls, Array<Params>?]> = {
   'plain string': ['plain'],
   interpolation: ['interpolation', each((i) => ({ name: `user${i % 64}` }))],
   'plural, 0 to 999': ['plural', each((i) => ({ count: (i * 7919) % 1000 }))],
@@ -18,7 +20,7 @@ const benches = {
 const libraries = await Promise.all(
   libraryIds.map(async (id) => {
     const { calls } = await loadAdapter(id);
-    return [id, await calls()];
+    return [id, await calls()] as const;
   }),
 );
 const samples = await Promise.all(

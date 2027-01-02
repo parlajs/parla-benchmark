@@ -1,14 +1,25 @@
-// `node src/report/delta.js [base.json head.json]`: what changed between two runs, by default the
+// `node src/report/delta.ts [base.json head.json]`: what changed between two runs, by default the
 // newest and the one before it, as markdown.
-import { allRuns, readRun } from '../results.js';
+import { allRuns, readRun } from '../results.ts';
+import type { Metrics, Run, Sections } from '../results.ts';
 
-import { columns, format, libraryOf, rowsOf, table } from './tables.js';
+import { columns, format, libraryOf, rowsOf, table } from './tables.ts';
+import type { Print } from './tables.ts';
+
+export type Measured = Sections & Pick<Run, 'parla'>;
 
 /** Two runs of one Parla differ by less: speed by 14% on a quiet Mac, tsc's timings by 27%. */
 const NOISE = { heap: 0.1, speed: 0.2, types: 0.3 };
-const bytes = (value) => `${value.toLocaleString('en-US')} B`;
+const bytes = (value: number): string => `${value.toLocaleString('en-US')} B`;
+
+interface Rule {
+  noise: number;
+  floor?: number;
+  up?: boolean;
+  print?: Print;
+}
 /** By how a value prints. Below `floor`, a timing's rounding exceeds its noise; `up`: more is better. */
-const rules = new Map([
+const rules = new Map<Print, Rule>([
   // kB would print a small change as none.
   [format.kb, { noise: 0, print: bytes }],
   [format.count, { noise: 0 }],
@@ -19,13 +30,18 @@ const rules = new Map([
   [format.perSecond, { noise: NOISE.speed, up: true }],
 ]);
 
-const percent = (from, to) =>
+const percent = (from: number, to: number): string =>
   from === 0 ? '' : `${to > from ? '+' : ''}${((to / from - 1) * 100).toFixed(1)}%`;
 
-const differs = ({ noise, floor }, from, to) =>
+const differs = ({ noise, floor }: Cell, from: number, to: number): boolean =>
   Math.abs(to / from - 1) > noise && Math.abs(to - from) >= floor;
 
-const cell = (library, value, print) => {
+interface Cell extends Required<Rule> {
+  library: string;
+  value: number;
+}
+
+const cell = (library: string, value: number, print: Print): Cell => {
   const rule = rules.get(print);
   if (!rule) {
     throw new Error(`no delta rule for ${print.name}`);
@@ -34,25 +50,25 @@ const cell = (library, value, print) => {
 };
 
 /** Every row's numbers, by name. */
-const cells = (run) =>
+const cells = (run: Measured): Map<string, Cell> =>
   new Map([
-    ...Object.keys(columns).flatMap((section) =>
+    ...(Object.keys(columns) as Array<keyof Metrics>).flatMap((section) =>
       rowsOf(run, section).flatMap((row) =>
-        row.cells.map(({ key, print, value }) => [
-          `${section} ${key}: ${row.id}`,
-          cell(libraryOf(row.id), value, print),
-        ]),
+        row.cells.map(
+          ({ key, print, value }) =>
+            [`${section} ${key}: ${row.id}`, cell(libraryOf(row.id), value, print)] as const,
+        ),
       ),
     ),
     ...(run.speed ?? []).flatMap(({ id, ...rates }) =>
-      Object.entries(rates).map(([library, value]) => [
-        `speed, ${id}: ${library}`,
-        cell(library, value, format.perSecond),
-      ]),
+      Object.entries(rates).map(
+        ([library, value]) =>
+          [`speed, ${id}: ${library}`, cell(library, value, format.perSecond)] as const,
+      ),
     ),
   ]);
 
-const changeOf = (from, to) => {
+const changeOf = (from?: Cell, to?: Cell): string => {
   if (!from || !to) {
     return to ? 'new' : 'removed';
   }
@@ -60,21 +76,26 @@ const changeOf = (from, to) => {
   return `${percent(from.value, to.value)} ${better ? 'better' : '**worse**'}`;
 };
 
-const changes = (rows) =>
+interface Change {
+  library: string;
+  row: Array<string>;
+}
+
+const changes = (rows: Array<Change>): string =>
   table(
     ['', 'before', 'after', 'change'],
     rows.map(({ row }) => row),
   );
 
-export function delta(base, head) {
+export function delta(base: Measured, head: Measured): string {
   const before = cells(base);
   const after = cells(head);
-  const rows = [];
+  const rows: Array<Change> = [];
   for (const name of new Set([...before.keys(), ...after.keys()])) {
     const from = before.get(name);
     const to = after.get(name);
     if (!from || !to || differs(to, from.value, to.value)) {
-      const { library } = to ?? from;
+      const { library } = (to ?? from) as Cell;
       const shown = [from, to].map((side) => (side ? side.print(side.value) : ''));
       rows.push({ library, row: [name, ...shown, changeOf(from, to)] });
     }
