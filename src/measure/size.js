@@ -5,7 +5,8 @@ import { brotliCompressSync, gzipSync } from 'node:zlib';
 
 import { bundle } from '../build.js';
 import { libraries } from '../libraries.js';
-import { libraryDir } from '../versions.js';
+import { libraryDir } from '../paths.js';
+import { libraryIds } from '../versions.js';
 
 const sizes = (code) => ({
   min: code.length,
@@ -13,40 +14,35 @@ const sizes = (code) => ({
   brotli: brotliCompressSync(code).length,
 });
 
-const entry = async (id, file) => {
+const bundled = async (id, file) => {
   const { plugins, define } = libraries[id];
   const { code } = await bundle(id, { input: { code: file }, plugins, define });
   return code;
 };
-
-export async function measureRuntime() {
-  return Promise.all(
-    Object.entries(libraries).map(async ([id, { runtime }]) => ({
-      id,
-      label: runtime.label,
-      ...sizes(await entry(id, './.tmp/runtime.js')),
-    })),
-  );
-}
 
 const minifiedJson = (id, file) => {
   const data = JSON.parse(readFileSync(join(libraryDir(id), file), 'utf8'));
   return Buffer.from(JSON.stringify(data));
 };
 
-async function chunkCode(id, { code, file }) {
-  if (code) {
-    return code();
+const chunkCode = async (id) => {
+  const { chunk } = libraries[id];
+  if ('code' in chunk) {
+    return chunk.code();
   }
-  return file.endsWith('.json') ? minifiedJson(id, file) : entry(id, file);
-}
+  return chunk.file.endsWith('.json') ? minifiedJson(id, chunk.file) : bundled(id, chunk.file);
+};
 
-export async function measureChunk() {
-  return Promise.all(
-    Object.entries(libraries).map(async ([id, { chunk }]) => ({
+const measure = async (section, code) =>
+  Promise.all(
+    libraryIds.map(async (id) => ({
       id,
-      label: chunk.label,
-      ...sizes(await chunkCode(id, chunk)),
+      label: libraries[id][section].label,
+      ...sizes(await code(id)),
     })),
   );
-}
+
+export const measureRuntime = async () =>
+  measure('runtime', async (id) => bundled(id, './.tmp/runtime.js'));
+
+export const measureChunk = async () => measure('chunk', chunkCode);

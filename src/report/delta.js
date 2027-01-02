@@ -2,68 +2,69 @@
 // newest and the one before it, as markdown.
 import { allRuns, readRun } from '../results.js';
 
-import { columns, format } from './tables.js';
+import { columns, format, libraryOf, rowsOf, table } from './tables.js';
 
 /** Two runs of one Parla differ by less: speed by 14% on a quiet Mac, tsc's timings by 27%. */
 const NOISE = { heap: 0.1, speed: 0.2, types: 0.3 };
-const noiseOf = {
-  check: NOISE.types,
-  total: NOISE.types,
-  speed: NOISE.speed,
-  ...Object.fromEntries(Object.keys(columns.start).map((key) => [key, NOISE.speed])),
-};
-/** Below these, a timing's rounding exceeds `NOISE`. */
-const FLOOR = { check: 10, total: 10, import: 0.2, load: 0.2, first: 0.2, ready: 0.2, large: 0.2 };
-/** Sizes and type counts do not vary. */
-const sizes = new Set(['min', 'gzip', 'brotli']);
-const exact = new Set([...sizes, 'types', 'instantiations']);
 const bytes = (value) => `${value.toLocaleString('en-US')} B`;
+/** By how a value prints. Below `floor`, a timing's rounding exceeds its noise; `up`: more is better. */
+const rules = new Map([
+  // kB would print a small change as none.
+  [format.kb, { noise: 0, print: bytes }],
+  [format.count, { noise: 0 }],
+  [format.heap, { noise: NOISE.heap }],
+  [format.mb, { noise: NOISE.heap }],
+  [format.ms, { noise: NOISE.types, floor: 10 }],
+  [format.start, { noise: NOISE.speed, floor: 0.2 }],
+  [format.perSecond, { noise: NOISE.speed, up: true }],
+]);
 
 const percent = (from, to) =>
   from === 0 ? '' : `${to > from ? '+' : ''}${((to / from - 1) * 100).toFixed(1)}%`;
 
-const differs = (key, from, to) => {
-  if (exact.has(key)) {
-    return from !== to;
+const differs = ({ noise, floor }, from, to) =>
+  Math.abs(to / from - 1) > noise && Math.abs(to - from) >= floor;
+
+const cell = (library, value, print) => {
+  const rule = rules.get(print);
+  if (!rule) {
+    throw new Error(`no delta rule for ${print.name}`);
   }
-  return (
-    Math.abs(to / from - 1) > (noiseOf[key] ?? NOISE.heap) &&
-    Math.abs(to - from) >= (FLOOR[key] ?? 0)
-  );
+  return { library, value, print, floor: 0, up: false, ...rule };
 };
 
-/** Every row's numbers: `{ library, key, value, print, up }`, `up` when more is better. */
+/** Every row's numbers, by name. */
 const cells = (run) =>
   new Map([
-    ...Object.entries(columns).flatMap(([section, keys]) =>
-      (run[section] ?? []).flatMap((row) =>
-        Object.entries(keys).map(([key, print]) => [
+    ...Object.keys(columns).flatMap((section) =>
+      rowsOf(run, section).flatMap((row) =>
+        row.cells.map(({ key, print, value }) => [
           `${section} ${key}: ${row.id}`,
-          // kB would print a small change as none.
-          {
-            library: row.id,
-            key,
-            value: row[key],
-            print: sizes.has(key) ? bytes : print,
-            up: false,
-          },
+          cell(libraryOf(row.id), value, print),
         ]),
       ),
     ),
     ...(run.speed ?? []).flatMap(({ id, ...rates }) =>
       Object.entries(rates).map(([library, value]) => [
         `speed, ${id}: ${library}`,
-        { library, key: 'speed', value, print: format.perSecond, up: true },
+        cell(library, value, format.perSecond),
       ]),
     ),
   ]);
 
-const table = (rows) =>
-  [
-    '| | before | after | change |',
-    '| --- | ---: | ---: | ---: |',
-    ...rows.map(({ cells: row }) => `| ${row.join(' | ')} |`),
-  ].join('\n');
+const changeOf = (from, to) => {
+  if (!from || !to) {
+    return to ? 'new' : 'removed';
+  }
+  const better = to.value > from.value === to.up;
+  return `${percent(from.value, to.value)} ${better ? 'better' : '**worse**'}`;
+};
+
+const changes = (rows) =>
+  table(
+    ['', 'before', 'after', 'change'],
+    rows.map(({ row }) => row),
+  );
 
 export function delta(base, head) {
   const before = cells(base);
@@ -72,28 +73,10 @@ export function delta(base, head) {
   for (const name of new Set([...before.keys(), ...after.keys()])) {
     const from = before.get(name);
     const to = after.get(name);
-    if (!from || !to) {
-      const only = to ?? from;
-      rows.push({
-        library: only.library,
-        cells: [
-          name,
-          from ? only.print(only.value) : '',
-          to ? only.print(only.value) : '',
-          to ? 'new' : 'removed',
-        ],
-      });
-    } else if (differs(to.key, from.value, to.value)) {
-      const better = to.value > from.value === to.up;
-      rows.push({
-        library: to.library,
-        cells: [
-          name,
-          from.print(from.value),
-          to.print(to.value),
-          `${percent(from.value, to.value)} ${better ? 'better' : '**worse**'}`,
-        ],
-      });
+    if (!from || !to || differs(to, from.value, to.value)) {
+      const { library } = to ?? from;
+      const shown = [from, to].map((side) => (side ? side.print(side.value) : ''));
+      rows.push({ library, row: [name, ...shown, changeOf(from, to)] });
     }
   }
   const note = `Sizes and type counts: any change. Heap and tsc's memory: over ${NOISE.heap * 100}%. Speed and start: over ${NOISE.speed * 100}%. tsc's timings: over ${NOISE.types * 100}%.`;
@@ -101,11 +84,11 @@ export function delta(base, head) {
   if (rows.length === 0) {
     return `${title}\n\nNo change. ${note}`;
   }
-  const parla = rows.filter(({ library }) => library === 'parla' || library.startsWith('parla '));
+  const parla = rows.filter(({ library }) => library === 'parla');
   return [
     title,
-    parla.length > 0 ? table(parla) : 'No change for Parla.',
-    `<details><summary>Every library: ${rows.length} ${rows.length === 1 ? 'change' : 'changes'}</summary>\n\n${table(rows)}\n\n</details>`,
+    parla.length > 0 ? changes(parla) : 'No change for Parla.',
+    `<details><summary>Every library: ${rows.length} ${rows.length === 1 ? 'change' : 'changes'}</summary>\n\n${changes(rows)}\n\n</details>`,
     note,
   ].join('\n\n');
 }

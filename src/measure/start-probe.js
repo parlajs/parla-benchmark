@@ -1,10 +1,8 @@
-import { pathToFileURL } from 'node:url';
-
-import { adapterPath } from '../paths.js';
+import { adapterUrl } from '../paths.js';
 
 // One library's first import, load and messages, in ms.
 
-const adapter = pathToFileURL(adapterPath(process.argv[2])).href;
+const adapter = adapterUrl(process.argv[2]);
 const start = performance.now();
 const { calls } = await import(adapter);
 const imported = performance.now();

@@ -16,5 +16,4 @@ node('measure/measure.js', `--out=${next}`);
 const dir = join(resultsDir, runId(readRun(next)));
 mkdirSync(dir, { recursive: true });
 renameSync(next, join(dir, DATA));
-execFileSync(join(root, 'node_modules/.bin/oxfmt'), [join(dir, DATA)], { cwd: root });
 node('report/render.js');
