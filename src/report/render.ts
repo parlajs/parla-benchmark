@@ -4,14 +4,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { root } from '../paths.js';
-import { DATA, allRuns, resultsDir } from '../results.js';
+import { DATA, allRuns, resultsDir } from '../results.ts';
 
-import { overview } from './overview.js';
-import { report } from './tables.js';
+import { overview } from './overview.ts';
+import { report } from './tables.ts';
 
 const runs = allRuns();
 const [{ id, data }] = runs;
-const image = (path) => `![Bar charts of each metric below, per library](${path})`;
+const image = (path: string): string => `![Bar charts of each metric below, per library](${path})`;
 
 const readmePath = join(root, 'README.md');
 const readme = readFileSync(readmePath, 'utf8');

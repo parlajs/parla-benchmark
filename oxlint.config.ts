@@ -21,18 +21,22 @@ export default defineConfig({
 
     // Every script reports its tables on stdout.
     'no-console': 'off',
-
-    // Plain JS: every parameter is `any`, so each use of one would be flagged.
-    'typescript/no-unsafe-argument': 'off',
-    'typescript/no-unsafe-assignment': 'off',
-    'typescript/no-unsafe-call': 'off',
-    'typescript/no-unsafe-member-access': 'off',
-    'typescript/no-unsafe-return': 'off',
   },
 
   overrides: [
     {
-      files: ['src/**/*.{spec,bench}.js'],
+      // The measured code and what its processes load, unchecked: each parameter is `any`.
+      files: ['**/*.js'],
+      rules: {
+        'typescript/no-unsafe-argument': 'off',
+        'typescript/no-unsafe-assignment': 'off',
+        'typescript/no-unsafe-call': 'off',
+        'typescript/no-unsafe-member-access': 'off',
+        'typescript/no-unsafe-return': 'off',
+      },
+    },
+    {
+      files: ['src/**/*.{spec,bench}.ts'],
       ...vitestConfig,
       // Enabling `jest` alongside `vitest` reports every shared rule twice.
       plugins: ['vitest'],
@@ -43,8 +47,8 @@ export default defineConfig({
       },
     },
     {
-      // A bench measures; `formatting.spec.js` asserts the output.
-      files: ['src/**/*.bench.js'],
+      // A bench measures; `formatting.spec.ts` asserts the output.
+      files: ['src/**/*.bench.ts'],
       plugins: ['vitest'],
       rules: { 'vitest/expect-expect': 'off' },
     },

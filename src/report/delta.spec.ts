@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { delta } from './delta.js';
+import { delta } from './delta.ts';
+import type { Measured } from './delta.ts';
 
-const run = ({ gzip = 1024, check = 100, hz = 1e6, speed = {}, parla = 'aaa' } = {}) => ({
+const run = ({ gzip = 1024, check = 100, hz = 1e6, speed = {}, parla = 'aaa' } = {}): Measured => ({
   parla,
   runtime: [{ id: 'parla', label: 'parla', min: 2048, gzip, brotli: 900 }],
   types: [
