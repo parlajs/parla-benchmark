@@ -36,6 +36,7 @@ pnpm format         # oxfmt (`format:check` in CI)
 - **pnpm 12, exact versions**; install scripts go in `allowBuilds`.
 - **Comments: one line, the reason.**
 - **Each oxlint override carries its reason in `oxlint.config.ts`**; an inline disable, after `--`.
+- **Reports share one format** (`src/report/tables.ts`): every number through `number`, every metric named by `metricName`, in tables, deltas and charts.
 - **Commits: one-line conventional subject**, no body, no co-author.
 - **Keep `ci.yml` green, and `bench.yml`**, which runs only when `libraries/parla/package.json` changes, or by hand.
 - **A run is `results/<UTC date>_<Parla version>/`**, the commit until Parla is published: `results.json`, written only by `pnpm bench`, and the `README.md` and `overview.svg` drawn from it. `pnpm render` draws them all, and the newest in the README; the pre-commit hook and CI keep them in step. Other versions go in the page: as a name they'd pass the 255-byte limit.

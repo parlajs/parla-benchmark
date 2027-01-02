@@ -5,18 +5,19 @@ import type { LibraryId } from '../versions.ts';
 /** How a column prints its numbers. */
 export type Print = (value: number) => string;
 
-const kb = (bytes: number, digits = 1): string => `${(bytes / 1024).toFixed(digits)} kB`;
+/** `1,234.5`: every number a report shows. */
+export const number = (value: number, digits = 0): string =>
+  value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const kb = (bytes: number, digits = 1): string => `${number(bytes / 1024, digits)} kB`;
 const perSecond = (hz: number): string => {
   if (hz >= 1e6) {
-    return `${(hz / 1e6).toFixed(1)}M/s`;
+    return `${number(hz / 1e6, 1)}M/s`;
   }
-  return `${hz >= 1e3 ? `${(hz / 1e3).toFixed(0)}k` : hz.toFixed(0)}/s`;
+  return `${hz >= 1e3 ? `${number(hz / 1e3)}k` : number(hz)}/s`;
 };
 const versus = (parla: number, other: number): string => {
   const ratio = parla / other;
-  return ratio >= 1
-    ? `parla ${ratio.toFixed(1)}× faster`
-    : `parla ${(1 / ratio).toFixed(1)}× slower`;
+  return ratio >= 1 ? `parla ${number(ratio, 1)}× faster` : `parla ${number(1 / ratio, 1)}× slower`;
 };
 
 type Format = 'kb' | 'heap' | 'ms' | 'start' | 'mb' | 'count' | 'perSecond';
@@ -24,10 +25,10 @@ type Format = 'kb' | 'heap' | 'ms' | 'start' | 'mb' | 'count' | 'perSecond';
 export const format: Record<Format, Print> = {
   kb,
   heap: (bytes) => kb(bytes, 0),
-  ms: (ms) => `${ms.toFixed(0)} ms`,
-  start: (ms) => `${ms.toFixed(2)} ms`,
-  mb: (mb) => `${mb.toFixed(0)} MB`,
-  count: String,
+  ms: (ms) => `${number(ms)} ms`,
+  start: (ms) => `${number(ms, 2)} ms`,
+  mb: (mb) => `${number(mb)} MB`,
+  count: number,
   perSecond,
 };
 
@@ -52,6 +53,32 @@ export const columns: { [Section in keyof Metrics]: Record<keyof Metrics[Section
   },
 };
 
+/** What titles, charts and deltas call each section. */
+const sectionNames: Record<keyof Sections, string> = {
+  runtime: 'Runtime',
+  chunk: 'One locale',
+  types: 'Type-check',
+  heap: 'Heap',
+  start: 'Start',
+  speed: 'Throughput',
+};
+
+const headings: Record<string, string> = {
+  'chunk.min': 'raw',
+  'types.check': 'check time',
+  'types.total': 'total time',
+  'heap.formatted': 'after formatting all 200',
+  'start.first': 'first 3 messages',
+  'start.ready': 'total',
+  'start.large': 'total, counting 1,234',
+};
+const headingOf = (section: keyof Sections, key: string): string =>
+  headings[`${section}.${key}`] ?? key;
+
+/** `Type-check, memory`: a chart's title, and a delta's row. */
+export const metricName = (section: keyof Sections, key: string): string =>
+  `${sectionNames[section]}, ${headingOf(section, key)}`;
+
 interface Cells extends Row {
   cells: Array<{ key: string; print: Print; value: number }>;
 }
@@ -67,14 +94,6 @@ export const rowsOf = (data: Sections, section: keyof Metrics): Array<Cells> =>
     })),
   }));
 
-const headings: Record<string, string> = {
-  'chunk.min': 'raw',
-  'heap.formatted': 'after formatting all 200',
-  'start.first': 'first 3 messages',
-  'start.ready': 'total',
-  'start.large': 'total, counting 1,234',
-};
-
 /** A variant's row, `i18next selector`, is its library's. */
 export const libraryOf = (id: string): string => id.split(' ')[0] as string;
 
@@ -89,7 +108,7 @@ export const table = (head: Array<string>, rows: Array<Array<string>>): string =
 
 const sectionTable = (data: Run, section: keyof Metrics): string =>
   table(
-    ['', ...Object.keys(columns[section]).map((key) => headings[`${section}.${key}`] ?? key)],
+    ['', ...Object.keys(columns[section]).map((key) => headingOf(section, key))],
     rowsOf(data, section).map(({ label, cells }) => [
       label,
       ...cells.map(({ print, value }) => print(value)),
@@ -114,15 +133,17 @@ const speedTable = ({ speed = [], names }: Run): string =>
   );
 
 const titles: Record<keyof Sections, (run: Run) => string> = {
-  runtime: () => 'Runtime (minified, React excluded)',
-  chunk: ({ messages }) => `One locale, one namespace (${messages} messages)`,
-  types: ({ typescript, runs }) => `Type-check (${typescript}, median of ${runs} runs)`,
-  heap: ({ node, runs }) => `Heap (Node ${node}, median of ${runs} fresh processes)`,
-  start: ({ node }) => `Start (Node ${node}, median of ${START_RUNS} fresh processes, counting 3)`,
-  speed: ({ node, platform }) => `Throughput (Node ${node}, ${platform})`,
+  runtime: () => `${sectionNames.runtime} (minified, React excluded)`,
+  chunk: ({ messages }) => `${sectionNames.chunk}, one namespace (${messages} messages)`,
+  types: ({ typescript, runs }) => `${sectionNames.types} (${typescript}, median of ${runs} runs)`,
+  heap: ({ node, runs }) =>
+    `${sectionNames.heap} (Node ${node}, median of ${runs} fresh processes)`,
+  start: ({ node }) =>
+    `${sectionNames.start} (Node ${node}, median of ${START_RUNS} fresh processes, counting 3)`,
+  speed: ({ node, platform }) => `${sectionNames.speed} (Node ${node}, ${platform})`,
 };
 
-export const sections = Object.keys(titles) as Array<keyof Sections>;
+export const sections = Object.keys(sectionNames) as Array<keyof Sections>;
 
 /** A run's sections that were measured, under headings of `level`. */
 export const tables = (data: Run, level = 2): string =>

@@ -30,15 +30,15 @@ Versions: @formatjs/cli 6.23.1, @inlang/paraglide-js 3.2.2, @inlang/plugin-messa
 
 ## Type-check (TypeScript 7.0.2, median of 5 runs)
 
-|                                | check | total | memory | types | instantiations |
-| ------------------------------ | ----: | ----: | -----: | ----: | -------------: |
-| baseline (200 string literals) |  0 ms | 19 ms |  24 MB |   945 |              1 |
-| parla 0.0.0 (2e6191c)          |  1 ms | 20 ms |  25 MB |  1009 |            213 |
-| i18next 27.2.7                 | 60 ms | 79 ms |  48 MB | 14033 |          90144 |
-| i18next-icu 2.7.1              | 59 ms | 80 ms |  48 MB | 14257 |          91829 |
-| react-intl 12.2.1              | 21 ms | 43 ms |  39 MB |  6956 |          17997 |
-| lingui 6.12.0                  |  1 ms | 20 ms |  25 MB |  1619 |              9 |
-| paraglide 3.2.2                |  2 ms | 22 ms |  27 MB |  1643 |            804 |
+|                                | check time | total time | memory |  types | instantiations |
+| ------------------------------ | ---------: | ---------: | -----: | -----: | -------------: |
+| baseline (200 string literals) |       0 ms |      19 ms |  24 MB |    945 |              1 |
+| parla 0.0.0 (2e6191c)          |       1 ms |      20 ms |  25 MB |  1,009 |            213 |
+| i18next 27.2.7                 |      60 ms |      79 ms |  48 MB | 14,033 |         90,144 |
+| i18next-icu 2.7.1              |      59 ms |      80 ms |  48 MB | 14,257 |         91,829 |
+| react-intl 12.2.1              |      21 ms |      43 ms |  39 MB |  6,956 |         17,997 |
+| lingui 6.12.0                  |       1 ms |      20 ms |  25 MB |  1,619 |              9 |
+| paraglide 3.2.2                |       2 ms |      22 ms |  27 MB |  1,643 |            804 |
 
 ## Heap (Node v26.13.1, median of 5 fresh processes)
 
@@ -46,7 +46,7 @@ Versions: @formatjs/cli 6.23.1, @inlang/paraglide-js 3.2.2, @inlang/plugin-messa
 | --------------------- | -----: | -----------------------: |
 | parla 0.0.0 (2e6191c) | 155 kB |                   227 kB |
 | i18next 27.2.7        | 260 kB |                   463 kB |
-| i18next-icu 2.7.1     | 422 kB |                  1331 kB |
+| i18next-icu 2.7.1     | 422 kB |                 1,331 kB |
 | react-intl 12.2.1     | 517 kB |                   611 kB |
 | lingui 6.12.0         | 120 kB |                   172 kB |
 | paraglide 3.2.2       | 218 kB |                   284 kB |

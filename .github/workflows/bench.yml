@@ -67,4 +67,8 @@ jobs:
 
       - name: Delta
         if: steps.base.outputs.measured == 'true'
-        run: pnpm -s delta "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          {
+            pnpm -s delta "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json"
+            printf '\nFrom the base to this pull request.\n'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
