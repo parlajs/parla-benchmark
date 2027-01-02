@@ -30,17 +30,17 @@ Versions: @formatjs/cli 6.23.3, @inlang/paraglide-js 3.5.1, @inlang/plugin-messa
 
 ## Type-check (TypeScript 7.0.2, median of 5 runs)
 
-|                                 | check | total | memory | types | instantiations |
-| ------------------------------- | ----: | ----: | -----: | ----: | -------------: |
-| baseline (200 string literals)  |  0 ms | 19 ms |  24 MB |   945 |              1 |
-| parla 0.4.0                     |  1 ms | 24 ms |  25 MB |  1052 |            308 |
-| i18next 27.2.12                 | 60 ms | 79 ms |  48 MB | 14036 |          90387 |
-| i18next 27.2.12, selector API   | 51 ms | 70 ms |  38 MB | 11959 |          85654 |
-| i18next-icu 2.7.1               | 58 ms | 77 ms |  48 MB | 14260 |          92072 |
-| i18next-icu 2.7.1, selector API | 46 ms | 66 ms |  38 MB | 11596 |          53125 |
-| react-intl 12.2.3               | 22 ms | 46 ms |  39 MB |  6956 |          17997 |
-| lingui 6.13.0                   |  1 ms | 27 ms |  25 MB |  1619 |              9 |
-| paraglide 3.5.1                 |  2 ms | 21 ms |  27 MB |  1643 |            804 |
+|                                 | check time | total time | memory |  types | instantiations |
+| ------------------------------- | ---------: | ---------: | -----: | -----: | -------------: |
+| baseline (200 string literals)  |       0 ms |      19 ms |  24 MB |    945 |              1 |
+| parla 0.4.0                     |       1 ms |      24 ms |  25 MB |  1,052 |            308 |
+| i18next 27.2.12                 |      60 ms |      79 ms |  48 MB | 14,036 |         90,387 |
+| i18next 27.2.12, selector API   |      51 ms |      70 ms |  38 MB | 11,959 |         85,654 |
+| i18next-icu 2.7.1               |      58 ms |      77 ms |  48 MB | 14,260 |         92,072 |
+| i18next-icu 2.7.1, selector API |      46 ms |      66 ms |  38 MB | 11,596 |         53,125 |
+| react-intl 12.2.3               |      22 ms |      46 ms |  39 MB |  6,956 |         17,997 |
+| lingui 6.13.0                   |       1 ms |      27 ms |  25 MB |  1,619 |              9 |
+| paraglide 3.5.1                 |       2 ms |      21 ms |  27 MB |  1,643 |            804 |
 
 ## Heap (Node v26.15.0, median of 5 fresh processes)
 
@@ -48,7 +48,7 @@ Versions: @formatjs/cli 6.23.3, @inlang/paraglide-js 3.5.1, @inlang/plugin-messa
 | ----------------- | -----: | -----------------------: |
 | parla 0.4.0       | 153 kB |                   197 kB |
 | i18next 27.2.12   | 267 kB |                   458 kB |
-| i18next-icu 2.7.1 | 429 kB |                  1326 kB |
+| i18next-icu 2.7.1 | 429 kB |                 1,326 kB |
 | react-intl 12.2.3 | 510 kB |                   602 kB |
 | lingui 6.13.0     | 126 kB |                   181 kB |
 | paraglide 3.5.1   | 225 kB |                   292 kB |

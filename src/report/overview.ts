@@ -1,7 +1,7 @@
 // The overview image: one bar chart per metric, best first.
-import type { Run } from '../results.ts';
+import type { Metrics, Run, Sections } from '../results.ts';
 
-import { format, libraryOf } from './tables.ts';
+import { columns, format, libraryOf, metricName, rowsOf } from './tables.ts';
 import type { Print } from './tables.ts';
 
 const WIDTH = 900;
@@ -50,68 +50,49 @@ interface Bar {
   id: string;
   value: number;
 }
-interface Chart {
-  title: string;
-  hint: string;
+interface Plot {
   print: Print;
   bars: Array<Bar>;
 }
-
-const metric = <Key extends string>({
-  title,
-  rows = [],
-  key,
-  print,
-  up = false,
-}: {
+interface Chart extends Plot {
   title: string;
-  rows?: Array<{ id: string } & Record<Key, number>> | undefined;
-  key: Key;
-  print: Print;
-  up?: boolean;
-}): Chart => ({
-  title,
-  hint: up ? 'higher is better' : 'lower is better',
-  print,
-  bars: rows
-    .map((row) => ({ id: row.id, value: row[key] }))
-    .filter(({ id }) => id !== 'baseline')
-    .toSorted((a, b) => (up ? b.value - a.value : a.value - b.value)),
-});
+  hint: string;
+}
 
-const metrics = ({
-  runtime,
-  chunk,
-  types,
-  heap,
-  start,
-  speed = [],
-  messages,
-}: Run): Array<Chart> => [
-  metric({ title: 'Runtime, gzip', rows: runtime, key: 'gzip', print: format.kb }),
-  metric({
-    title: `One locale, ${messages} messages, gzip`,
-    rows: chunk,
-    key: 'gzip',
-    print: format.kb,
-  }),
-  metric({ title: 'Type-check, 200 calls', rows: types, key: 'check', print: format.ms }),
-  metric({ title: 'Heap after formatting all', rows: heap, key: 'formatted', print: format.heap }),
-  metric({
-    title: 'Start: import, load, first messages',
-    rows: start,
-    key: 'ready',
-    print: format.start,
-  }),
-  ...speed.map(({ id, ...rates }) =>
-    metric({
-      title: id.charAt(0).toUpperCase() + id.slice(1),
-      rows: Object.entries(rates).map(([library, value]) => ({ id: library, value })),
-      key: 'value',
-      print: format.perSecond,
-      up: true,
+/** The column each section is charted by. */
+const charted: Array<[keyof Metrics, string, Print]> = [
+  ['runtime', 'gzip', columns.runtime.gzip],
+  ['chunk', 'gzip', columns.chunk.gzip],
+  ['types', 'check', columns.types.check],
+  ['heap', 'formatted', columns.heap.formatted],
+  ['start', 'ready', columns.start.ready],
+];
+
+const chart = (section: keyof Sections, key: string, { print, bars }: Plot): Chart => {
+  const up = section === 'speed';
+  return {
+    title: metricName(section, key),
+    hint: up ? 'higher is better' : 'lower is better',
+    print,
+    bars: bars.toSorted((a, b) => (up ? b.value - a.value : a.value - b.value)),
+  };
+};
+
+const charts = (data: Run): Array<Chart> => [
+  ...charted
+    // an older run measured fewer
+    .filter(([section]) => data[section])
+    .map(([section, key, print]) => {
+      const rows = rowsOf(data, section).filter(({ id }) => id !== 'baseline');
+      const bars = rows.flatMap(({ id, cells }) =>
+        cells.filter((cell) => cell.key === key).map(({ value }) => ({ id, value })),
+      );
+      return chart(section, key, { print, bars });
     }),
-  ),
+  ...(data.speed ?? []).map(({ id, ...rates }) => {
+    const bars = Object.entries(rates).map(([library, value]) => ({ id: library, value }));
+    return chart('speed', id, { print: format.perSecond, bars });
+  }),
 ];
 
 const escape = (text: string): string =>
@@ -145,8 +126,7 @@ const panel = ({ title, hint, bars, print }: Chart, { x, y }: Point): string => 
 };
 
 export function overview(data: Run): string {
-  // an older run measured fewer
-  const panels = metrics(data).filter(({ bars }) => bars.length > 0);
+  const panels = charts(data);
   const rows = Math.max(...panels.map(({ bars }) => bars.length));
   const step = HEAD + rows * ROW + 22;
   const height = TOP + Math.ceil(panels.length / 2) * step + 6;
@@ -163,7 +143,7 @@ svg { --surface: #fcfcfb; --ink: #0b0b0b; --muted: #52514e; --bar: #c3c2b7; ${co
 }
 text { font: 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: var(--muted) }
 .strong, .title, .head { fill: var(--ink); font-weight: 600 }
-.title { font-size: 14px }
+.title { font-size: 13px }
 .head { font-size: 18px }
 .bar { fill: var(--bar) }
 ${fills}

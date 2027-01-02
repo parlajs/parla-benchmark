@@ -65,17 +65,17 @@ Versions: @formatjs/cli 7.0.0, @inlang/paraglide-js 3.5.1, @inlang/plugin-messag
 
 ### Type-check (TypeScript 7.1.2, median of 5 runs)
 
-|                                 | check | total | memory | types | instantiations |
-| ------------------------------- | ----: | ----: | -----: | ----: | -------------: |
-| baseline (200 string literals)  |  0 ms | 15 ms |  17 MB |   945 |              1 |
-| parla 0.6.2                     |  1 ms | 16 ms |  18 MB |  1058 |            310 |
-| i18next 27.2.17                 | 19 ms | 35 ms |  24 MB | 12292 |          88874 |
-| i18next 27.2.17, selector API   | 31 ms | 46 ms |  24 MB | 12438 |          76325 |
-| i18next-icu 2.7.1               | 21 ms | 36 ms |  24 MB | 12542 |          90555 |
-| i18next-icu 2.7.1, selector API | 29 ms | 44 ms |  24 MB | 12072 |          59054 |
-| react-intl 13.0.1               | 14 ms | 31 ms |  28 MB |  6961 |          17997 |
-| lingui 6.13.0                   |  1 ms | 16 ms |  18 MB |  1338 |              9 |
-| paraglide 3.5.1                 |  2 ms | 19 ms |  19 MB |  1643 |            804 |
+|                                 | check time | total time | memory |  types | instantiations |
+| ------------------------------- | ---------: | ---------: | -----: | -----: | -------------: |
+| baseline (200 string literals)  |       0 ms |      15 ms |  17 MB |    945 |              1 |
+| parla 0.6.2                     |       1 ms |      16 ms |  18 MB |  1,058 |            310 |
+| i18next 27.2.17                 |      19 ms |      35 ms |  24 MB | 12,292 |         88,874 |
+| i18next 27.2.17, selector API   |      31 ms |      46 ms |  24 MB | 12,438 |         76,325 |
+| i18next-icu 2.7.1               |      21 ms |      36 ms |  24 MB | 12,542 |         90,555 |
+| i18next-icu 2.7.1, selector API |      29 ms |      44 ms |  24 MB | 12,072 |         59,054 |
+| react-intl 13.0.1               |      14 ms |      31 ms |  28 MB |  6,961 |         17,997 |
+| lingui 6.13.0                   |       1 ms |      16 ms |  18 MB |  1,338 |              9 |
+| paraglide 3.5.1                 |       2 ms |      19 ms |  19 MB |  1,643 |            804 |
 
 ### Heap (Node v26.15.1, median of 5 fresh processes)
 
@@ -83,7 +83,7 @@ Versions: @formatjs/cli 7.0.0, @inlang/paraglide-js 3.5.1, @inlang/plugin-messag
 | ----------------- | -----: | -----------------------: |
 | parla 0.6.2       | 146 kB |                   191 kB |
 | i18next 27.2.17   | 262 kB |                   460 kB |
-| i18next-icu 2.7.1 | 420 kB |                  1315 kB |
+| i18next-icu 2.7.1 | 420 kB |                 1,315 kB |
 | react-intl 13.0.1 | 506 kB |                   596 kB |
 | lingui 6.13.0     | 121 kB |                   175 kB |
 | paraglide 3.5.1   | 224 kB |                   291 kB |
@@ -113,6 +113,7 @@ Versions: @formatjs/cli 7.0.0, @inlang/paraglide-js 3.5.1, @inlang/plugin-messag
 
 ## Reading them
 
+- Charts and deltas name sections and columns as the tables do: `Type-check, memory`. A delta shows sizes in bytes, as kB would hide a small change. Sizes and type counts show on any change, the rest above what two runs of one Parla differ by.
 - Parla, Lingui and Paraglide run compiled messages, react-intl precompiled ASTs; i18next resolves at call time.
 - A cold start creates an instance, loads the messages and formats one: the module cache keeps the chunk, so it is not download time. Paraglide has neither instance nor load, so none.
 - Cold starts repeat in one process, as on a server: Parla's instances of the same options share what the first loaded.
