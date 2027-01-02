@@ -1,6 +1,6 @@
-// `node src/report/delta.js base.json head.json`: what changed between two runs, as markdown.
-import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+// `node src/report/delta.js [base.json head.json]`: what changed between two runs, by default the
+// newest and the one before it, as markdown.
+import { allRuns, readRun } from '../results.js';
 
 import { columns, format } from './tables.js';
 
@@ -60,7 +60,7 @@ const cells = (run) =>
 
 const table = (rows) =>
   [
-    '| | main | PR | change |',
+    '| | before | after | change |',
     '| --- | ---: | ---: | ---: |',
     ...rows.map(({ cells: row }) => `| ${row.join(' | ')} |`),
   ].join('\n');
@@ -110,7 +110,16 @@ export function delta(base, head) {
   ].join('\n\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [base, head] = process.argv.slice(2).map((path) => JSON.parse(readFileSync(path, 'utf8')));
-  console.log(delta(base, head));
+if (import.meta.main) {
+  const [base, head] = process.argv.slice(2);
+  if (base && head) {
+    console.log(delta(readRun(base), readRun(head)));
+  } else if (base) {
+    throw new Error('delta takes two runs, or none');
+  } else {
+    const [newest, previous = newest] = allRuns();
+    console.log(
+      `${delta(previous.data, newest.data)}\n\nFrom \`results/${previous.id}\` to \`results/${newest.id}\`.`,
+    );
+  }
 }
