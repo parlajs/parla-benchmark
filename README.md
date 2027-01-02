@@ -6,12 +6,13 @@
 pnpm parla:update   # local only: pack ../parla and install it instead of the published Parla
 pnpm parla:npm      # back to the published Parla
 pnpm test           # every library formats the same text
-pnpm bench          # size, types, memory, start, perf; writes results/<date>_<Parla>/ and the results below
+pnpm bench          # measures everything; writes results/<date>_<Parla>/ and the results below
+pnpm measure        # prints the tables and writes nothing; `types heap` measures only those
 pnpm render         # every run's tables and image, and the results below (the pre-commit hook runs it)
 pnpm delta          # what changed from the last run to the newest; `a.json b.json` compares any two
 ```
 
-Parla is the version published on npm, as an app installs it. CI writes the tables to the job summary, and a pull request's also what changed against its base. One that adds a run gets a comment with what changed since the run before it.
+Parla is the version published on npm, as an app installs it. A pull request that changes Parla's version is measured against its base, in the job summary. One that adds a run gets a comment with what changed since the run before it.
 
 ## Setup
 

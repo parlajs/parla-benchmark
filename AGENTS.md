@@ -21,7 +21,8 @@ Parla vs other i18n libraries on the same 200 messages: size, speed, start, type
 pnpm parla:update   # local only: pack ../parla and install it
 pnpm parla:npm      # back to the published Parla
 pnpm test           # same output everywhere
-pnpm bench          # size, types, memory, start, perf; writes results/<date>_<Parla>/
+pnpm bench          # measures everything; writes results/<date>_<Parla>/
+pnpm measure        # prints the tables and writes nothing; `types heap` measures only those
 pnpm render         # every run's README.md and overview.svg, and the README from the newest
 pnpm delta          # from the run before the newest to it; `pnpm delta a b` takes two runs' JSON
 pnpm lint           # oxlint, type-aware (`lint:fix`)
@@ -35,6 +36,6 @@ pnpm format         # oxfmt (`format:check` in CI)
 - **Comments: one line, the reason.**
 - **Each oxlint override carries its reason in `oxlint.config.ts`**; an inline disable, after `--`.
 - **Commits: one-line conventional subject**, no body, no co-author.
-- **Keep `ci.yml` and `bench.yml` green.**
+- **Keep `ci.yml` green, and `bench.yml`**, which runs only when `libraries/parla/package.json` changes, or by hand.
 - **A run is `results/<UTC date>_<Parla version>/`**, the commit until Parla is published: `results.json`, written only by `pnpm bench`, and the `README.md` and `overview.svg` drawn from it. `pnpm render` draws them all, and the newest in the README; the pre-commit hook and CI keep them in step. Other versions go in the page: as a name they'd pass the 255-byte limit.
 - **A pack's commit is in `.packs/commit`**, as a pack carries the last published version; a run from npm shows none.

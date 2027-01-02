@@ -2,12 +2,12 @@ name: Benchmark
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
   pull_request:
     branches:
       - main
+    # only a new Parla is worth a run
+    paths:
+      - libraries/parla/package.json
 
 concurrency:
   group: '${{ github.workflow }}-${{ github.head_ref || github.sha }}'
@@ -20,48 +20,9 @@ defaults:
     shell: bash
 
 jobs:
+  # Both sides on one runner, so its speed cancels out.
   bench:
     name: Size and speed
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Size
-        run: pnpm size | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Type-check time
-        run: pnpm types | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Memory
-        run: pnpm memory | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Speed
-        run: pnpm perf | tee -a "$GITHUB_STEP_SUMMARY"
-
-  # Both sides on one runner, so its speed cancels out.
-  delta:
-    name: Delta
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
 
@@ -75,41 +36,34 @@ jobs:
           persist-credentials: false
 
       - name: Checkout base
+        if: github.event_name == 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .base
           persist-credentials: false
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-
       - name: Install Dependencies
-        env:
-          LEFTHOOK: '0'
-        run: pnpm install --frozen-lockfile
+        uses: marcalexiei/github-actions/setup-node-and-pnpm@e6b11d1c3887def7eb406f71776487cca96c3a7d # v4.2.0
+        with:
+          cache: 'false'
 
       - name: Measure the base
         id: base
+        if: github.event_name == 'pull_request'
         working-directory: .base
         env:
           LEFTHOOK: '0'
         # A base that cannot install or run leaves no delta: this PR may be the fix.
         run: |
-          if pnpm install --frozen-lockfile && node src/measure/measure.js --out="$RUNNER_TEMP/base.json"; then
+          if pnpm install --frozen-lockfile && pnpm -s measure --out="$RUNNER_TEMP/base.json"; then
             echo "measured=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::The base cannot be measured, so there is no delta"
           fi
 
-      - name: Measure the change
-        run: node src/measure/measure.js --out="$RUNNER_TEMP/head.json"
+      - name: Measure
+        run: pnpm -s measure --out="$RUNNER_TEMP/head.json" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Delta
         if: steps.base.outputs.measured == 'true'
