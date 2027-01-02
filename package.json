@@ -5,10 +5,7 @@
   "type": "module",
   "scripts": {
     "prepare": "lefthook install",
-    "size": "node src/measure/measure.js runtime chunk",
-    "types": "node src/measure/measure.js types",
-    "memory": "node src/measure/measure.js heap",
-    "perf": "node src/measure/measure.js speed",
+    "measure": "node src/measure/measure.js",
     "test": "vitest run",
     "bench": "node src/bench.js",
     "render": "node src/report/render.js",
