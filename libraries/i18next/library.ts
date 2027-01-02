@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { catalogs } from '../../src/fixtures.js';
 import type { Library, Project } from '../../src/libraries.ts';
@@ -27,7 +27,7 @@ ${calls((key, params) => `i18next.t(${call(key)}${params && `, ${params}`})`)}`,
 
 export const library: Library = {
   setup(dir) {
-    writeFileSync(join(dir, 'en.json'), JSON.stringify(catalogs.i18next));
+    writeFileSync(path.join(dir, 'en.json'), JSON.stringify(catalogs.i18next));
   },
   runtime: {
     label: `i18next ${version('i18next', 'i18next')} + react-i18next ${version('i18next', 'react-i18next')}`,

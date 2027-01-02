@@ -1,6 +1,6 @@
 // Installed versions, so every result names what it measured.
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { libraryDir, root } from './paths.js';
 
@@ -22,14 +22,16 @@ interface Manifest {
   devDependencies?: Record<string, string>;
 }
 const manifestOf = (dir: string): Manifest =>
-  JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest;
+  JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) as Manifest;
 // A pack carries the last published version: the commit tells it apart. `packs.ts` adds the overrides.
-const packed = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8').includes('\noverrides:');
-const hash = packed ? readFileSync(join(root, '.packs/commit'), 'utf8').trim() : '';
+const packed = readFileSync(path.join(root, 'pnpm-workspace.yaml'), 'utf8').includes(
+  '\noverrides:',
+);
+const hash = packed ? readFileSync(path.join(root, '.packs/commit'), 'utf8').trim() : '';
 const commit = hash && ` (${hash})`;
 
 const installed = (dir: string, pkg: string): string => {
-  const found = manifestOf(join(dir, 'node_modules', pkg)).version;
+  const found = manifestOf(path.join(dir, 'node_modules', pkg)).version;
   return pkg.startsWith('@parlajs/') ? found + commit : found;
 };
 

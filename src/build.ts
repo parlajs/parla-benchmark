@@ -1,6 +1,6 @@
 // Production builds: what `size.ts` weighs, and what the tests, the bench and `memory.ts` run.
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { rolldown } from 'rolldown';
 import type { OutputOptions, Plugin } from 'rolldown';
@@ -56,7 +56,7 @@ export async function bundle<Name extends string>(
   });
   const options: OutputOptions = { format: 'esm', minify: true };
   const { output } = dir
-    ? await build.write({ ...options, dir: join(libraryDir(id), dir) })
+    ? await build.write({ ...options, dir: path.join(libraryDir(id), dir) })
     : await build.generate(options);
   await build.close();
   const code = (name: string): Buffer => {

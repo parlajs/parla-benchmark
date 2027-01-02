@@ -1,6 +1,6 @@
 // What each library is measured by: `library.ts` says how to measure it; `adapter.js` loads it.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { Plugin } from 'rolldown';
 
@@ -74,11 +74,11 @@ export async function setup(): Promise<void> {
   await Promise.all(
     libraryIds.map(async (id) => {
       const library = libraries[id];
-      const dir = join(libraryDir(id), '.tmp');
+      const dir = path.join(libraryDir(id), '.tmp');
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
       await library.setup(dir);
-      writeFileSync(join(dir, 'runtime.js'), library.runtime.entry);
+      writeFileSync(path.join(dir, 'runtime.js'), library.runtime.entry);
       await bundle(id, {
         input: { adapter: 'adapter.js' },
         plugins: library.plugins,

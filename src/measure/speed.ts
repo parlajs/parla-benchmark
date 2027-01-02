@@ -1,7 +1,7 @@
 // Median calls per second, from vitest's bench report.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { root, tmp } from '../paths.js';
 import type { SpeedRow } from '../results.ts';
@@ -19,9 +19,9 @@ interface Report {
 }
 
 export function measureSpeed(): Array<SpeedRow> {
-  const out = join(tmp, 'bench.json');
+  const out = path.join(tmp, 'bench.json');
   execFileSync(
-    join(root, 'node_modules/.bin/vitest'),
+    path.join(root, 'node_modules/.bin/vitest'),
     ['bench', '--run', '--reporter=default', '--reporter=json', `--outputFile.json=${out}`],
     // stdout carries the tables.
     { cwd: root, stdio: ['ignore', process.stderr, process.stderr] },

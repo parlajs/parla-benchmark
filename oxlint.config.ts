@@ -13,12 +13,6 @@ export default defineConfig({
     // Comparator pairs and loop indexes are single letters by convention; `m` is Paraglide's own export.
     'id-length': ['error', { exceptions: ['a', 'b', 'i', 'm'], properties: 'never' }],
 
-    // `path` is already the name of what these functions take, so the module is imported by member.
-    'unicorn/import-style': [
-      'error',
-      { extendDefaultStyles: true, styles: { 'node:path': { named: true } } },
-    ],
-
     // Every script reports its tables on stdout.
     'no-console': 'off',
   },

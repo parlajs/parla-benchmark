@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { catalogs } from '../../src/fixtures.js';
 import type { Library } from '../../src/libraries.ts';
@@ -16,7 +16,7 @@ export const library: Library = {
     if (errors.length > 0) {
       throw new Error(`lingui: ${errors.map((error) => error.id).join(', ')}`);
     }
-    writeFileSync(join(dir, 'en.js'), source);
+    writeFileSync(path.join(dir, 'en.js'), source);
   },
   runtime: {
     label: ['@lingui/core', '@lingui/react']

@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { bundle } from '../../src/build.ts';
 import { catalogs } from '../../src/fixtures.js';
@@ -15,11 +15,11 @@ const define = { 'globalThis.__PARAGLIDE_STATIC_LOCALE__': '"en"' };
 export const library: Library = {
   async setup(dir) {
     const { compile } = await import('@inlang/paraglide-js');
-    mkdirSync(join(dir, 'project.inlang'));
-    mkdirSync(join(dir, 'messages'));
-    writeFileSync(join(dir, 'messages/en.json'), JSON.stringify(catalogs.paraglide));
+    mkdirSync(path.join(dir, 'project.inlang'));
+    mkdirSync(path.join(dir, 'messages'));
+    writeFileSync(path.join(dir, 'messages/en.json'), JSON.stringify(catalogs.paraglide));
     writeFileSync(
-      join(dir, 'project.inlang/settings.json'),
+      path.join(dir, 'project.inlang/settings.json'),
       JSON.stringify({
         baseLocale: 'en',
         locales: ['en'],
@@ -29,8 +29,8 @@ export const library: Library = {
       }),
     );
     await compile({
-      project: join(dir, 'project.inlang'),
-      outdir: join(dir, 'out'),
+      project: path.join(dir, 'project.inlang'),
+      outdir: path.join(dir, 'out'),
       isServer: 'false',
       isDevelopment: 'false',
       experimentalStaticLocale: staticLocale,
@@ -42,7 +42,7 @@ export const library: Library = {
     });
     // Names each message without keeping its key, as an app's calls do.
     writeFileSync(
-      join(dir, 'app.js'),
+      path.join(dir, 'app.js'),
       `import { m } from './out/messages.js';\nexport default [${Object.keys(catalogs.paraglide)
         .map((key) => `m.${key}`)
         .join(', ')}];\n`,

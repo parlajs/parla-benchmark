@@ -1,6 +1,6 @@
 // results/<UTC date>_<Parla version>/, one folder per run: its data, its tables and its overview.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { root } from './paths.js';
 import type { LibraryId } from './versions.ts';
@@ -45,10 +45,10 @@ export interface Run extends Sections {
   runs: number;
 }
 
-export const resultsDir = join(root, 'results');
+export const resultsDir = path.join(root, 'results');
 export const DATA = 'results.json';
 
-export const readRun = (path: string): Run => JSON.parse(readFileSync(path, 'utf8')) as Run;
+export const readRun = (file: string): Run => JSON.parse(readFileSync(file, 'utf8')) as Run;
 
 export const runId = ({ date, parla }: Run): string => `${date.slice(0, 10)}_${parla}`;
 
@@ -60,8 +60,8 @@ interface Saved {
 /** Every run, newest first. By its time, as two of one day sort by commit. */
 export function allRuns(): [Saved, ...Array<Saved>] {
   const runs = readdirSync(resultsDir)
-    .filter((id) => existsSync(join(resultsDir, id, DATA)))
-    .map((id) => ({ id, data: readRun(join(resultsDir, id, DATA)) }))
+    .filter((id) => existsSync(path.join(resultsDir, id, DATA)))
+    .map((id) => ({ id, data: readRun(path.join(resultsDir, id, DATA)) }))
     .toSorted((a, b) => b.data.date.localeCompare(a.data.date));
   const [newest, ...past] = runs;
   if (!newest) {

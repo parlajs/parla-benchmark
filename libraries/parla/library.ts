@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { catalogs } from '../../src/fixtures.js';
 import type { Library } from '../../src/libraries.ts';
@@ -8,10 +8,10 @@ import { named, version } from '../../src/versions.ts';
 export const library: Library = {
   async setup(dir) {
     const { build } = await import('@parlajs/compiler');
-    mkdirSync(join(dir, 'locales/en'), { recursive: true });
-    writeFileSync(join(dir, 'locales/en/app.json'), JSON.stringify(catalogs.icu));
+    mkdirSync(path.join(dir, 'locales/en'), { recursive: true });
+    writeFileSync(path.join(dir, 'locales/en/app.json'), JSON.stringify(catalogs.icu));
     writeFileSync(
-      join(dir, 'parla.config.ts'),
+      path.join(dir, 'parla.config.ts'),
       `import { icu } from '@parlajs/format-icu';\nexport default { locales: ['en'], namespaces: { app: { format: icu, path: 'locales/{locale}/app.json' } } };\n`,
     );
     const { diagnostics } = await build({ cwd: dir });
