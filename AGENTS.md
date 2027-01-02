@@ -23,7 +23,7 @@ pnpm parla:npm      # back to the published Parla
 pnpm test           # same output everywhere
 pnpm bench          # size, types, memory, start, perf; writes results/<date>_<Parla>/
 pnpm render         # every run's README.md and overview.svg, and the README from the newest
-pnpm delta a b      # what changed between two runs' JSON
+pnpm delta          # from the run before the newest to it; `pnpm delta a b` takes two runs' JSON
 pnpm lint           # oxlint, type-aware (`lint:fix`)
 pnpm format         # oxfmt (`format:check` in CI)
 ```
