@@ -32,7 +32,7 @@ pnpm format         # oxfmt (`format:check` in CI)
 
 ## Conventions
 
-- **TypeScript, run by Node as it is**: `import type`, no syntax that emits code. **What is measured stays `.js`**: `adapter.js`, the probes and what they import (`paths.js`, `fixtures.js`), as stripping types would count in their process. Never `.mjs`.
+- **TypeScript, run by Node as it is**: `import type`, no syntax that emits code. **Two kinds of file stay `.js`**: the probes and what they import (`paths.js`, `fixtures.js`), as stripping types could count in the process they measure; and each `adapter.js`, as it imports from `.tmp/`, which `pnpm typecheck` would need built. Never `.mjs`.
 - **pnpm 12, exact versions**; install scripts go in `allowBuilds`.
 - **Comments: one line, the reason.**
 - **Each oxlint override carries its reason in `oxlint.config.ts`**; an inline disable, after `--`.
